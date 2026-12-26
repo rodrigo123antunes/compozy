@@ -12979,6 +12979,7 @@ export type SettingsGeneralConfigPayload = {
    * @deprecated
    */
   session_timeout: string;
+  speech?: SettingsSpeechPayload | null;
   terminal: SettingsTerminalPayload;
   timezone?: string | null;
   voice?: SettingsVoicePayload | null;
@@ -14132,6 +14133,13 @@ export type SettingsSourceRefPayload = {
   workspace_id?: string;
 };
 
+export type SettingsSpeechPayload = {
+  endpoint: string;
+  model: string;
+  timeout: string;
+  voice: string;
+};
+
 export type SettingsTerminalAppearancePayload = {
   cursor_blink: boolean;
   cursor_style: string;
@@ -14737,6 +14745,17 @@ export type SpawnWorktreePayload = {
   id: string;
   name: string;
   path: string;
+};
+
+export type SpeechRequest = {
+  configuration_id: string;
+  text: string;
+};
+
+export type SpeechStatusResponse = {
+  configuration_id?: string;
+  destination?: string;
+  enabled: boolean;
 };
 
 export type StartBinding = {
@@ -43323,6 +43342,74 @@ export type ReadVoiceLocalModelFileResponses = {
 
 export type ReadVoiceLocalModelFileResponse =
   ReadVoiceLocalModelFileResponses[keyof ReadVoiceLocalModelFileResponses];
+
+export type GetSpeechStatusData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/api/voice/speech";
+};
+
+export type GetSpeechStatusResponses = {
+  /**
+   * Speech availability and configuration revision
+   */
+  200: SpeechStatusResponse;
+};
+
+export type GetSpeechStatusResponse = GetSpeechStatusResponses[keyof GetSpeechStatusResponses];
+
+export type SynthesizeSpeechData = {
+  /**
+   * JSON request body
+   */
+  body: SpeechRequest;
+  path?: never;
+  query?: never;
+  url: "/api/voice/speech/synthesis";
+};
+
+export type SynthesizeSpeechErrors = {
+  /**
+   * Invalid speech request
+   */
+  400: ErrorPayload;
+  /**
+   * Speech configuration changed
+   */
+  409: ErrorPayload;
+  /**
+   * Speech request exceeds the limit
+   */
+  413: ErrorPayload;
+  /**
+   * Speech synthesis is busy
+   */
+  429: ErrorPayload;
+  /**
+   * Speech endpoint failure or invalid audio
+   */
+  502: ErrorPayload;
+  /**
+   * Speech synthesis is not configured
+   */
+  503: ErrorPayload;
+  /**
+   * Speech endpoint timeout
+   */
+  504: ErrorPayload;
+};
+
+export type SynthesizeSpeechError = SynthesizeSpeechErrors[keyof SynthesizeSpeechErrors];
+
+export type SynthesizeSpeechResponses = {
+  /**
+   * Synthesized MP3 audio
+   */
+  200: Blob | File;
+};
+
+export type SynthesizeSpeechResponse = SynthesizeSpeechResponses[keyof SynthesizeSpeechResponses];
 
 export type TranscribeVoiceData = {
   /**

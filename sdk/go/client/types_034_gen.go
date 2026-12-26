@@ -183,6 +183,14 @@ type SettingsSourceRefPayload struct {
 	AgentName   string             `json:"agent_name,omitempty"`
 }
 
+// SettingsSpeechPayload is a daemon API value.
+type SettingsSpeechPayload struct {
+	Endpoint string `json:"endpoint"`
+	Model    string `json:"model"`
+	Voice    string `json:"voice"`
+	Timeout  string `json:"timeout"`
+}
+
 // SettingsStreamTransport is a daemon API value.
 type SettingsStreamTransport string
 
@@ -438,6 +446,3 @@ type SettingsWorkspaceScopeKind string
 
 // SettingsWriteTargetKind is a daemon API value.
 type SettingsWriteTargetKind string
-
-// SetupState is a daemon API value.
-type SetupState string

@@ -130,6 +130,7 @@ type SettingsGeneralConfigPayload struct {
 	Desktop          *SettingsDesktopPayload    `json:"desktop,omitzero"`
 	Timezone         *string                    `json:"timezone,omitempty"`
 	Voice            *SettingsVoicePayload      `json:"voice,omitzero"`
+	Speech           *SettingsSpeechPayload     `json:"speech,omitzero"`
 }
 
 // SettingsGeneralResponse is a daemon API value.

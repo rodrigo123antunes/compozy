@@ -193,6 +193,16 @@ func (c *Client) GetSkillShadows(ctx context.Context, params GetSkillShadowsPara
 	return &out, nil
 }
 
+// GetSpeechStatus Report the configured assistant speech destination
+func (c *Client) GetSpeechStatus(ctx context.Context) (*SpeechStatusResponse, error) {
+	path := "/api/voice/speech"
+	var out SpeechStatusResponse
+	if err := c.doContent(ctx, "GET", path, nil, nil, &out, "", ""); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // GetStatus Get the runtime status snapshot
 func (c *Client) GetStatus(ctx context.Context) (*StatusPayload, error) {
 	path := "/api/status"
@@ -431,16 +441,6 @@ func (c *Client) GetVaultSecretMetadata(ctx context.Context, params GetVaultSecr
 func (c *Client) GetVoiceLocalModel(ctx context.Context) (*VoiceLocalModelResponse, error) {
 	path := "/api/voice/local-model"
 	var out VoiceLocalModelResponse
-	if err := c.doContent(ctx, "GET", path, nil, nil, &out, "", ""); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// GetVoiceStatus Report whether composer dictation is configured
-func (c *Client) GetVoiceStatus(ctx context.Context) (*VoiceStatusResponse, error) {
-	path := "/api/voice"
-	var out VoiceStatusResponse
 	if err := c.doContent(ctx, "GET", path, nil, nil, &out, "", ""); err != nil {
 		return nil, err
 	}

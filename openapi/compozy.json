@@ -48057,6 +48057,19 @@
             "description": "Deprecated: mirrors session.limits.timeout, which no session enforces. Use idle_release_after. Removed in v0.10.0.",
             "type": "string"
           },
+          "speech": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SettingsSpeechPayload"
+              },
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              }
+            ]
+          },
           "terminal": {
             "$ref": "#/components/schemas/SettingsTerminalPayload"
           },
@@ -51648,6 +51661,29 @@
         ],
         "type": "object"
       },
+      "SettingsSpeechPayload": {
+        "properties": {
+          "endpoint": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "string"
+          },
+          "voice": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "endpoint",
+          "model",
+          "timeout",
+          "voice"
+        ],
+        "type": "object"
+      },
       "SettingsTerminalAppearancePayload": {
         "properties": {
           "cursor_blink": {
@@ -53788,6 +53824,38 @@
           "id",
           "name",
           "path"
+        ],
+        "type": "object"
+      },
+      "SpeechRequest": {
+        "properties": {
+          "configuration_id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "configuration_id",
+          "text"
+        ],
+        "type": "object"
+      },
+      "SpeechStatusResponse": {
+        "properties": {
+          "configuration_id": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
         ],
         "type": "object"
       },
@@ -116022,6 +116090,138 @@
           }
         },
         "summary": "Serve one verified file of the on-device dictation model",
+        "tags": [
+          "sessions"
+        ],
+        "x-compozy-app-access": "denied",
+        "x-compozy-transports": [
+          "http"
+        ]
+      }
+    },
+    "/api/voice/speech": {
+      "get": {
+        "operationId": "getSpeechStatus",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpeechStatusResponse"
+                }
+              }
+            },
+            "description": "Speech availability and configuration revision"
+          }
+        },
+        "summary": "Report the configured assistant speech destination",
+        "tags": [
+          "sessions"
+        ],
+        "x-compozy-app-access": "denied",
+        "x-compozy-transports": [
+          "http"
+        ]
+      }
+    },
+    "/api/voice/speech/synthesis": {
+      "post": {
+        "operationId": "synthesizeSpeech",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpeechRequest"
+              }
+            }
+          },
+          "description": "JSON request body",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "audio/mpeg": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Synthesized MP3 audio"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorPayload"
+                }
+              }
+            },
+            "description": "Invalid speech request"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorPayload"
+                }
+              }
+            },
+            "description": "Speech configuration changed"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorPayload"
+                }
+              }
+            },
+            "description": "Speech request exceeds the limit"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorPayload"
+                }
+              }
+            },
+            "description": "Speech synthesis is busy"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorPayload"
+                }
+              }
+            },
+            "description": "Speech endpoint failure or invalid audio"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorPayload"
+                }
+              }
+            },
+            "description": "Speech synthesis is not configured"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorPayload"
+                }
+              }
+            },
+            "description": "Speech endpoint timeout"
+          }
+        },
+        "summary": "Synthesize one assistant speech segment through the confirmed endpoint",
         "tags": [
           "sessions"
         ],

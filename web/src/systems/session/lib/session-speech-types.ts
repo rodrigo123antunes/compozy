@@ -1,5 +1,15 @@
 export type SpeechPhase = "idle" | "loading" | "playing" | "paused" | "ended" | "error";
-export type SpeechFailure = "unavailable" | "timeout" | "failed" | "too-long" | "configuration-changed" | "endpoint-unavailable" | "busy" | "network" | "unsupported-audio" | "playback-rejected";
+export type SpeechFailure =
+  | "unavailable"
+  | "timeout"
+  | "failed"
+  | "too-long"
+  | "configuration-changed"
+  | "endpoint-unavailable"
+  | "busy"
+  | "network"
+  | "unsupported-audio"
+  | "playback-rejected";
 export interface SpeechScope {
   ownerId: string;
   computerId: string;

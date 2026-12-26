@@ -7,6 +7,9 @@ import (
 	"time"
 )
 
+// SetupState is a daemon API value.
+type SetupState string
+
 // SideRuntimeOverrideInput is a daemon API value.
 type SideRuntimeOverrideInput struct {
 	Provider        string                    `json:"provider,omitempty"`
@@ -313,6 +316,19 @@ type SpawnWorktreePayload struct {
 	Created bool   `json:"created"`
 }
 
+// SpeechRequest is a daemon API value.
+type SpeechRequest struct {
+	Text            string `json:"text"`
+	ConfigurationID string `json:"configuration_id"`
+}
+
+// SpeechStatusResponse is a daemon API value.
+type SpeechStatusResponse struct {
+	Enabled         bool   `json:"enabled"`
+	Destination     string `json:"destination,omitempty"`
+	ConfigurationID string `json:"configuration_id,omitempty"`
+}
+
 // Speed is a daemon API value.
 type Speed string
 
@@ -431,11 +447,3 @@ type StopWhenSpec = json.RawMessage
 
 // StrategyKind is a daemon API value.
 type StrategyKind string
-
-// StrategySpec is a daemon API value.
-// StrategySpec preserves its custom JSON wire representation.
-type StrategySpec = json.RawMessage
-
-// StrategyThreshold is a daemon API value.
-// StrategyThreshold preserves its custom JSON wire representation.
-type StrategyThreshold = json.RawMessage

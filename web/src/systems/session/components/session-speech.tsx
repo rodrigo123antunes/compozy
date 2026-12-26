@@ -6,7 +6,11 @@ import { Volume2, VolumeOff } from "@compozy/ui/icons";
 import { useSelector } from "@xstate/store-react";
 import { use, type ReactNode } from "react";
 
-import { SpeechEndpointProvider, useSpeechModeGuard, useSpeechPlaybackRequest } from "../hooks/use-speech-endpoint";
+import {
+  SpeechEndpointProvider,
+  useSpeechModeGuard,
+  useSpeechPlaybackRequest,
+} from "../hooks/use-speech-endpoint";
 import { useSessionSpeechScope, useSpeechHistoryGuard } from "../hooks/use-session-speech-scope";
 import { useSpeechAccessGuard } from "../hooks/use-inherited-speech";
 import { sessionSpeech } from "../lib/session-speech-coordinator";
@@ -58,7 +62,12 @@ function SpeechHistoryGuard() {
   return null;
 }
 
-function speechActionLabel(phase: SpeechPhase, available: boolean, locale: Locale, endpoint: boolean) {
+function speechActionLabel(
+  phase: SpeechPhase,
+  available: boolean,
+  locale: Locale,
+  endpoint: boolean
+) {
   switch (phase) {
     case "playing":
     case "loading":
@@ -68,7 +77,9 @@ function speechActionLabel(phase: SpeechPhase, available: boolean, locale: Local
     default:
       return available
         ? m.web_chat_speech_read_aloud({}, { locale })
-        : endpoint ? m.web_chat_speech_endpoint_unavailable({}, { locale }) : m.web_chat_speech_unavailable({}, { locale });
+        : endpoint
+          ? m.web_chat_speech_endpoint_unavailable({}, { locale })
+          : m.web_chat_speech_unavailable({}, { locale });
   }
 }
 
@@ -113,39 +124,46 @@ export function SessionSpeechAction({
       : "idle"
   );
   const key: SpeechKey | null = context ? { ...context.scope, messageId, ...source } : null;
-  const playback = useSpeechPlaybackRequest(prepared.kind === "empty" ? null : key, engine => {
+  const playback = useSpeechPlaybackRequest(prepared.kind === "ready" ? key : null, engine => {
     if (context && key) startSpeech(key, prepared, context.device.preferences, locale, engine);
   });
   if (!context || !key || prepared.kind === "empty") return null;
   const { device } = context;
   const endpointMode = device.preferences.mode === "endpoint";
-  const available = endpointMode ? playback.endpointAvailable :
-    selectLocalSpeechVoice(device.voices, device.preferences, locale) !== null;
+  const available = endpointMode
+    ? playback.endpointAvailable
+    : selectLocalSpeechVoice(device.voices, device.preferences, locale) !== null;
   const playing = own === "playing" || own === "loading";
   const active = playing || own === "paused";
   const label = speechActionLabel(own, available, locale, endpointMode);
   return (
     <>
-    <Button
-      aria-label={label}
-      title={label}
-      variant="quiet"
-      size="icon-xs"
-      type="button"
-      data-testid="assistant-message-read-aloud"
-      disabled={!available && !active}
-      aria-pressed={active}
-      onClick={
-        playing
-          ? () => sessionSpeech.pause(key)
-          : own === "paused"
-            ? () => sessionSpeech.resume(key)
-            : playback.request
-      }
-    >
-      {available ? <Volume2 aria-hidden="true" /> : <VolumeOff aria-hidden="true" />}
-    </Button>
-    {playback.dialog}
+      <Button
+        aria-label={label}
+        title={label}
+        variant="quiet"
+        size="icon-xs"
+        type="button"
+        data-testid="assistant-message-read-aloud"
+        disabled={!available && !active}
+        aria-pressed={active}
+        onClick={
+          playing
+            ? () => sessionSpeech.pause(key)
+            : own === "paused"
+              ? () => sessionSpeech.resume(key)
+              : () => {
+                  if (prepared.kind === "too-long")
+                    toast.error(m.web_chat_speech_too_long({}, { locale }));
+                  else if (prepared.kind === "failed")
+                    toast.error(m.web_chat_speech_failed({}, { locale }));
+                  else playback.request();
+                }
+        }
+      >
+        {available ? <Volume2 aria-hidden="true" /> : <VolumeOff aria-hidden="true" />}
+      </Button>
+      {playback.dialog}
     </>
   );
 }
@@ -156,7 +174,11 @@ export function SessionSpeechControls() {
   const key = state.key;
   const ownedKey = context && key && sameSpeechScope(key, context.scope) ? key : null;
   const playback = useSpeechPlaybackRequest(ownedKey, engine => {
-    if (context && ownedKey && sameSpeechKey(sessionSpeech.store.getSnapshot().context.key, ownedKey))
+    if (
+      context &&
+      ownedKey &&
+      sameSpeechKey(sessionSpeech.store.getSnapshot().context.key, ownedKey)
+    )
       sessionSpeech.replay(ownedKey, context.device.preferences, engine);
   });
   if (!context || !ownedKey) return null;

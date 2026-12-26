@@ -9,12 +9,16 @@ import { sessionSpeech } from "../../lib/session-speech-coordinator";
 import { prepareSpeechMarkdown } from "../../lib/session-speech-text";
 
 vi.mock("../../adapters/session-speech-api", async importOriginal => ({
-  ...await importOriginal<typeof import("../../adapters/session-speech-api")>(),
+  ...(await importOriginal<typeof import("../../adapters/session-speech-api")>()),
   fetchSpeechStatus: vi.fn(),
   synthesizeSpeech: vi.fn(),
 }));
 
-const destination = { enabled: true, destination: "https://speech.example.test", configurationId: "revision-one" } as const;
+const destination = {
+  enabled: true,
+  destination: "https://speech.example.test",
+  configurationId: "revision-one",
+} as const;
 
 function setup() {
   vi.mocked(fetchSpeechStatus).mockResolvedValue(destination);
@@ -23,7 +27,10 @@ function setup() {
   const view = render(
     <QueryClientProvider client={client}>
       <SessionSpeechScope sessionId="session" workspaceId="workspace">
-        <SessionSpeechAction messageId="message" prepared={prepareSpeechMarkdown(["Visible **answer**.\n\n```ts\nsecretCode()\n```"])} />
+        <SessionSpeechAction
+          messageId="message"
+          prepared={prepareSpeechMarkdown(["Visible **answer**.\n\n```ts\nsecretCode()\n```"])}
+        />
         <SessionSpeechControls />
       </SessionSpeechScope>
     </QueryClientProvider>
@@ -59,7 +66,12 @@ describe("endpoint read aloud consent", () => {
     fireEvent.click(read);
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Read aloud" }));
     await waitFor(() => expect(synthesizeSpeech).toHaveBeenCalledOnce());
-    expect(synthesizeSpeech).toHaveBeenCalledWith("Visible answer.", "revision-one", expect.any(AbortSignal), "local");
+    expect(synthesizeSpeech).toHaveBeenCalledWith(
+      "Visible answer.",
+      "revision-one",
+      expect.any(AbortSignal),
+      "local"
+    );
     const signal = vi.mocked(synthesizeSpeech).mock.calls[0]?.[2];
     fireEvent.click(screen.getByRole("button", { name: "Stop reading" }));
     expect(signal?.aborted).toBe(true);
@@ -79,11 +91,20 @@ describe("endpoint read aloud consent", () => {
     fireEvent.click(screen.getByRole("button", { name: "Stop reading" }));
     const changed = { ...destination, configurationId: "revision-two" };
     act(() => client.setQueryData(speechStatusOptions("local").queryKey, changed));
-    await waitFor(() => expect(client.getQueryData(speechStatusOptions("local").queryKey)).toEqual(changed));
+    await waitFor(() =>
+      expect(client.getQueryData(speechStatusOptions("local").queryKey)).toEqual(changed)
+    );
     fireEvent.click(read);
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
     expect(synthesizeSpeech).toHaveBeenCalledOnce();
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Read aloud" }));
-    await waitFor(() => expect(synthesizeSpeech).toHaveBeenCalledWith("Visible answer.", "revision-two", expect.any(AbortSignal), "local"));
+    await waitFor(() =>
+      expect(synthesizeSpeech).toHaveBeenCalledWith(
+        "Visible answer.",
+        "revision-two",
+        expect.any(AbortSignal),
+        "local"
+      )
+    );
   });
 });

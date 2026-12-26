@@ -28,7 +28,9 @@ describe("device speech preferences", () => {
     });
   });
   it("persists explicitly selected endpoint mode without persisting a destination or consent", () => {
-    expect(normalizeSpeechPreferences({ version: 1, mode: "endpoint", configurationId: "private" })).toEqual({
+    expect(
+      normalizeSpeechPreferences({ version: 1, mode: "endpoint", configurationId: "private" })
+    ).toEqual({
       ...DEFAULT_SPEECH_PREFERENCES,
       mode: "endpoint",
     });

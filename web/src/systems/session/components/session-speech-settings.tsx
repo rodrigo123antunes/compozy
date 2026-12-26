@@ -39,18 +39,37 @@ export function SessionSpeechSettings() {
       title={m.web_chat_speech_read_aloud({}, { locale })}
       description={m.web_chat_speech_mode_description({}, { locale })}
     >
-      <SettingRow label={modeLabel} control={
-        <NativeSelect aria-label={modeLabel} value={preferences.mode} onChange={event =>
-          saveSpeechPreferences({ mode: event.target.value === "endpoint" ? "endpoint" : "local" })
-        }>
-          <NativeSelectOption value="local">{m.web_chat_speech_mode_local({}, { locale })}</NativeSelectOption>
-          <NativeSelectOption value="endpoint">{m.web_chat_speech_mode_endpoint({}, { locale })}</NativeSelectOption>
-        </NativeSelect>
-      } />
+      <SettingRow
+        label={modeLabel}
+        control={
+          <NativeSelect
+            aria-label={modeLabel}
+            value={preferences.mode}
+            onChange={event =>
+              saveSpeechPreferences({
+                mode: event.target.value === "endpoint" ? "endpoint" : "local",
+              })
+            }
+          >
+            <NativeSelectOption value="local">
+              {m.web_chat_speech_mode_local({}, { locale })}
+            </NativeSelectOption>
+            <NativeSelectOption value="endpoint">
+              {m.web_chat_speech_mode_endpoint({}, { locale })}
+            </NativeSelectOption>
+          </NativeSelect>
+        }
+      />
       {endpointMode ? (
         <p role="status" className="text-small-body text-muted-foreground">
-          {status.data?.enabled ? m.web_chat_speech_endpoint_destination({ destination: status.data.destination }, { locale }) :
-            status.isPending ? m.web_chat_speech_loading({}, { locale }) : m.web_chat_speech_endpoint_unavailable({}, { locale })}
+          {status.data?.enabled
+            ? m.web_chat_speech_endpoint_destination(
+                { destination: status.data.destination },
+                { locale }
+              )
+            : status.isPending
+              ? m.web_chat_speech_loading({}, { locale })
+              : m.web_chat_speech_endpoint_unavailable({}, { locale })}
         </p>
       ) : null}
       {!endpointMode && !available ? (
@@ -58,44 +77,46 @@ export function SessionSpeechSettings() {
           {m.web_chat_speech_unavailable({}, { locale })}
         </p>
       ) : null}
-      {!endpointMode ? <>
-      <SettingRow
-        label={languageLabel}
-        control={
-          <NativeSelect
-            aria-label={languageLabel}
-            value={preferences.language ?? ""}
-            onChange={event =>
-              saveSpeechPreferences({ language: event.target.value || null, voiceURI: null })
+      {!endpointMode ? (
+        <>
+          <SettingRow
+            label={languageLabel}
+            control={
+              <NativeSelect
+                aria-label={languageLabel}
+                value={preferences.language ?? ""}
+                onChange={event =>
+                  saveSpeechPreferences({ language: event.target.value || null, voiceURI: null })
+                }
+              >
+                <NativeSelectOption value="">{automatic}</NativeSelectOption>
+                {languages.map(lang => (
+                  <NativeSelectOption key={lang} value={lang}>
+                    {lang}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
             }
-          >
-            <NativeSelectOption value="">{automatic}</NativeSelectOption>
-            {languages.map(lang => (
-              <NativeSelectOption key={lang} value={lang}>
-                {lang}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        }
-      />
-      <SettingRow
-        label={voiceLabel}
-        control={
-          <NativeSelect
-            aria-label={voiceLabel}
-            value={selected}
-            onChange={event => saveSpeechPreferences({ voiceURI: event.target.value || null })}
-          >
-            <NativeSelectOption value="">{automatic}</NativeSelectOption>
-            {matching.map(voice => (
-              <NativeSelectOption key={voice.voiceURI} value={voice.voiceURI}>
-                {voice.name}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        }
-      />
-      </> : null}
+          />
+          <SettingRow
+            label={voiceLabel}
+            control={
+              <NativeSelect
+                aria-label={voiceLabel}
+                value={selected}
+                onChange={event => saveSpeechPreferences({ voiceURI: event.target.value || null })}
+              >
+                <NativeSelectOption value="">{automatic}</NativeSelectOption>
+                {matching.map(voice => (
+                  <NativeSelectOption key={voice.voiceURI} value={voice.voiceURI}>
+                    {voice.name}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            }
+          />
+        </>
+      ) : null}
       <SettingRow
         label={rateLabel}
         control={

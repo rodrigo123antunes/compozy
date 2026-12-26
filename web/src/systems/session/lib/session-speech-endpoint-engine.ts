@@ -127,9 +127,11 @@ export function createEndpointSpeechEngine(
         signal.addEventListener("abort", stop, { once: true });
         armWatchdog(SYNTHESIS_TIMEOUT);
         try {
-          void synthesize(segment.text, request.signal).then(prepare).catch(error => {
-            fail(failureOf(error));
-          });
+          void synthesize(segment.text, request.signal)
+            .then(prepare)
+            .catch(error => {
+              fail(failureOf(error));
+            });
         } catch (error) {
           fail(failureOf(error));
         }

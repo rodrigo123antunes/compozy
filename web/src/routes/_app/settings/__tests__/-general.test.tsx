@@ -108,6 +108,9 @@ const envelope = {
     permissions: { mode: "approve-all" as const },
     redact: { enabled: true },
     desktop: { editor_command: "" } as { editor_command: string } | undefined,
+    speech: undefined as
+      | { endpoint: string; model: string; voice: string; timeout: string }
+      | undefined,
     voice: undefined as
       | {
           endpoint: string;
@@ -721,6 +724,31 @@ describe("GeneralSettingsPage", () => {
       max_bytes: 26_214_400,
     });
     expect(nextDraft.permissions).toEqual(envelope.config.permissions);
+  });
+
+  it("edits the optional speech endpoint without modifying dictation settings", () => {
+    let nextDraft: Envelope["config"] = envelope.config;
+    pageState.setDraft.mockImplementation((update: SetStateAction<Envelope["config"] | null>) => {
+      const updated = typeof update === "function" ? update(nextDraft) : update;
+      if (updated !== null) nextDraft = updated;
+    });
+    render(<GeneralSettingsPage />);
+    const endpoint = screen.getByTestId("settings-page-general-speech-endpoint-input");
+    expect(endpoint).toHaveValue("");
+    fireEvent.change(endpoint, { target: { value: "http://127.0.0.1:8080/v1/audio/speech" } });
+    fireEvent.change(screen.getByTestId("settings-page-general-speech-model-input"), {
+      target: { value: "tts-1" },
+    });
+    fireEvent.change(screen.getByTestId("settings-page-general-speech-voice-input"), {
+      target: { value: "alloy" },
+    });
+    expect(nextDraft.speech).toEqual({
+      endpoint: "http://127.0.0.1:8080/v1/audio/speech",
+      model: "tts-1",
+      voice: "alloy",
+      timeout: "30s",
+    });
+    expect(nextDraft.voice).toEqual(envelope.config.voice);
   });
 
   it("renders the queue follow-up value and locks the control while saving", () => {

@@ -1070,6 +1070,8 @@ import type {
   GetSkillShadowsData,
   GetSkillShadowsErrors,
   GetSkillShadowsResponses,
+  GetSpeechStatusData,
+  GetSpeechStatusResponses,
   GetStatusData,
   GetStatusErrors,
   GetStatusResponses,
@@ -2044,6 +2046,9 @@ import type {
   SummarizeLoopExecutionsData,
   SummarizeLoopExecutionsErrors,
   SummarizeLoopExecutionsResponses,
+  SynthesizeSpeechData,
+  SynthesizeSpeechErrors,
+  SynthesizeSpeechResponses,
   TerminateProcessesData,
   TerminateProcessesErrors,
   TerminateProcessesResponses,
@@ -13899,6 +13904,46 @@ export class sessions extends HeyApiClient {
       responseStyle: "data",
       url: "/api/voice/local-model/files/{file}",
       ...options,
+    });
+  }
+
+  /**
+   * Report the configured assistant speech destination
+   */
+  public getSpeechStatus<ThrowOnError extends boolean = true>(
+    options?: Options<GetSpeechStatusData, ThrowOnError>
+  ): RequestResult<GetSpeechStatusResponses, unknown, ThrowOnError, "data"> {
+    return (options?.client ?? this.client).get<
+      GetSpeechStatusResponses,
+      unknown,
+      ThrowOnError,
+      "data"
+    >({
+      responseStyle: "data",
+      url: "/api/voice/speech",
+      ...options,
+    });
+  }
+
+  /**
+   * Synthesize one assistant speech segment through the confirmed endpoint
+   */
+  public synthesizeSpeech<ThrowOnError extends boolean = true>(
+    options: Options<SynthesizeSpeechData, ThrowOnError>
+  ): RequestResult<SynthesizeSpeechResponses, SynthesizeSpeechErrors, ThrowOnError, "data"> {
+    return (options.client ?? this.client).post<
+      SynthesizeSpeechResponses,
+      SynthesizeSpeechErrors,
+      ThrowOnError,
+      "data"
+    >({
+      responseStyle: "data",
+      url: "/api/voice/speech/synthesis",
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...options.headers,
+      },
     });
   }
 

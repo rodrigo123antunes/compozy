@@ -46,6 +46,16 @@ func (c *Client) SummarizeLoopExecutions(ctx context.Context, params SummarizeLo
 	return &out, nil
 }
 
+// SynthesizeSpeech Synthesize one assistant speech segment through the confirmed endpoint
+func (c *Client) SynthesizeSpeech(ctx context.Context, body SpeechRequest) (*[]byte, error) {
+	path := "/api/voice/speech/synthesis"
+	var out []byte
+	if err := c.doContent(ctx, "POST", path, nil, body, &out, "", "audio/mpeg"); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // TerminateProcessesParams carries the path, query, and header parameters.
 type TerminateProcessesParams struct {
 	Profile *string `url:"profile"`

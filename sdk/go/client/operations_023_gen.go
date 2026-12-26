@@ -11,6 +11,16 @@ import (
 	"strings"
 )
 
+// GetVoiceStatus Report whether composer dictation is configured
+func (c *Client) GetVoiceStatus(ctx context.Context) (*VoiceStatusResponse, error) {
+	path := "/api/voice"
+	var out VoiceStatusResponse
+	if err := c.doContent(ctx, "GET", path, nil, nil, &out, "", ""); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // GetWindowManagerMigrationParams carries the path, query, and header parameters.
 type GetWindowManagerMigrationParams struct {
 	WorkspaceID string  `url:"workspace_id"`
@@ -424,16 +434,6 @@ func (c *Client) InvokeTool(ctx context.Context, params InvokeToolParams, body T
 		path += "?" + query.Encode()
 	}
 	var out InvokeToolFrame
-	if err := c.doContent(ctx, "POST", path, nil, body, &out, "", ""); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// LinkRemote Link this computer from the local daemon
-func (c *Client) LinkRemote(ctx context.Context, body RemoteLinkRequest) (*RemoteLinkResponse, error) {
-	path := "/api/remote/link"
-	var out RemoteLinkResponse
 	if err := c.doContent(ctx, "POST", path, nil, body, &out, "", ""); err != nil {
 		return nil, err
 	}

@@ -6501,6 +6501,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/voice/speech": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Report the configured assistant speech destination */
+    get: operations["getSpeechStatus"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/voice/speech/synthesis": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Synthesize one assistant speech segment through the confirmed endpoint */
+    post: operations["synthesizeSpeech"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/voice/transcriptions": {
     parameters: {
       query?: never;
@@ -23943,6 +23977,7 @@ export interface components {
        * @description Deprecated: mirrors session.limits.timeout, which no session enforces. Use idle_release_after. Removed in v0.10.0.
        */
       session_timeout: string;
+      speech?: components["schemas"]["SettingsSpeechPayload"] | null;
       terminal: components["schemas"]["SettingsTerminalPayload"];
       timezone?: string | null;
       voice?: components["schemas"]["SettingsVoicePayload"] | null;
@@ -25097,6 +25132,12 @@ export interface components {
       scope: "user" | "profile" | "workspace" | "agent";
       workspace_id?: string;
     };
+    SettingsSpeechPayload: {
+      endpoint: string;
+      model: string;
+      timeout: string;
+      voice: string;
+    };
     SettingsTerminalAppearancePayload: {
       cursor_blink: boolean;
       cursor_style: string;
@@ -25683,6 +25724,15 @@ export interface components {
       id: string;
       name: string;
       path: string;
+    };
+    SpeechRequest: {
+      configuration_id: string;
+      text: string;
+    };
+    SpeechStatusResponse: {
+      configuration_id?: string;
+      destination?: string;
+      enabled: boolean;
     };
     StartBinding: {
       input_mapping?: {
@@ -64855,6 +64905,114 @@ export interface operations {
       };
       /** @description Internal server error */
       500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorPayload"];
+        };
+      };
+    };
+  };
+  getSpeechStatus: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Speech availability and configuration revision */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SpeechStatusResponse"];
+        };
+      };
+    };
+  };
+  synthesizeSpeech: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description JSON request body */
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SpeechRequest"];
+      };
+    };
+    responses: {
+      /** @description Synthesized MP3 audio */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "audio/mpeg": string;
+        };
+      };
+      /** @description Invalid speech request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorPayload"];
+        };
+      };
+      /** @description Speech configuration changed */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorPayload"];
+        };
+      };
+      /** @description Speech request exceeds the limit */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorPayload"];
+        };
+      };
+      /** @description Speech synthesis is busy */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorPayload"];
+        };
+      };
+      /** @description Speech endpoint failure or invalid audio */
+      502: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorPayload"];
+        };
+      };
+      /** @description Speech synthesis is not configured */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorPayload"];
+        };
+      };
+      /** @description Speech endpoint timeout */
+      504: {
         headers: {
           [name: string]: unknown;
         };

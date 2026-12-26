@@ -9,6 +9,16 @@ import (
 	"strings"
 )
 
+// LinkRemote Link this computer from the local daemon
+func (c *Client) LinkRemote(ctx context.Context, body RemoteLinkRequest) (*RemoteLinkResponse, error) {
+	path := "/api/remote/link"
+	var out RemoteLinkResponse
+	if err := c.doContent(ctx, "POST", path, nil, body, &out, "", ""); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // ListAccountApprovals List pending and recently decided approvals
 func (c *Client) ListAccountApprovals(ctx context.Context) (*AccountApprovalsResponse, error) {
 	path := "/api/account/approvals"
@@ -435,13 +445,4 @@ func (c *Client) ListAgentSkillReviews(ctx context.Context, params ListAgentSkil
 		return nil, err
 	}
 	return &out, nil
-}
-
-// ListAgentSoulHistoryParams carries the path, query, and header parameters.
-type ListAgentSoulHistoryParams struct {
-	Name        string  `url:"name"`
-	WorkspaceID *string `url:"workspace_id"`
-	Limit       *int    `url:"limit"`
-	Cursor      *string `url:"cursor"`
-	Profile     *string `url:"profile"`
 }

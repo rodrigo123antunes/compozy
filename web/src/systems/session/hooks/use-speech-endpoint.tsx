@@ -1,12 +1,25 @@
 import type { Locale } from "@compozy/i18n";
 import * as m from "@compozy/i18n/messages/web_chat";
 import { useLocale } from "@compozy/i18n/react";
-import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle, toast } from "@compozy/ui";
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogTitle,
+  toast,
+} from "@compozy/ui";
 import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, use, useLayoutEffect, useState, type ReactNode } from "react";
 
 import { onAccountScopeEvicted, type ComputerId } from "@/lib/computer-scope";
-import { fetchSpeechStatus, SpeechEndpointError, synthesizeSpeech, type SpeechEndpointStatus } from "../adapters/session-speech-api";
+import {
+  fetchSpeechStatus,
+  SpeechEndpointError,
+  synthesizeSpeech,
+  type SpeechEndpointStatus,
+} from "../adapters/session-speech-api";
 import { sessionKeysFor } from "../lib/query-keys";
 import { createSpeechAccessGuard } from "../lib/session-speech-access";
 import { SpeechContext } from "../lib/session-speech-context";
@@ -21,15 +34,19 @@ let consent: Consent | null = null;
 let accountEpoch = 0;
 
 function matchesConsent(value: Consent | null, target: Consent) {
-  return value?.computerId === target.computerId &&
-    value.configurationId === target.configurationId && value.destination === target.destination;
+  return (
+    value?.computerId === target.computerId &&
+    value.configurationId === target.configurationId &&
+    value.destination === target.destination
+  );
 }
 
-export const speechStatusOptions = (computerId: ComputerId) => queryOptions({
-  queryKey: sessionKeysFor(computerId).speechStatus(),
-  queryFn: ({ signal }) => fetchSpeechStatus(signal, computerId),
-  retry: false,
-});
+export const speechStatusOptions = (computerId: ComputerId) =>
+  queryOptions({
+    queryKey: sessionKeysFor(computerId).speechStatus(),
+    queryFn: ({ signal }) => fetchSpeechStatus(signal, computerId),
+    retry: false,
+  });
 
 const EndpointContext = createContext<SpeechEndpointStatus | undefined>(undefined);
 
@@ -41,12 +58,22 @@ export function SpeechEndpointProvider({ children }: { children: ReactNode }) {
   const endpoint = endpointMode && status.isSuccess ? status.data : undefined;
   useLayoutEffect(() => {
     if (!endpointMode || (consent?.computerId === computerId && !endpoint?.enabled)) consent = null;
-    if (endpoint?.enabled && consent?.computerId === computerId &&
-        !matchesConsent(consent, { ...endpoint, computerId })) consent = null;
+    if (
+      endpoint?.enabled &&
+      consent?.computerId === computerId &&
+      !matchesConsent(consent, { ...endpoint, computerId })
+    )
+      consent = null;
   }, [computerId, endpoint, endpointMode]);
   useLayoutEffect(() => {
-    const unregister = onAccountScopeEvicted(() => { consent = null; accountEpoch++; });
-    return () => { unregister(); if (consent?.computerId === computerId) consent = null; };
+    const unregister = onAccountScopeEvicted(() => {
+      consent = null;
+      accountEpoch++;
+    });
+    return () => {
+      unregister();
+      if (consent?.computerId === computerId) consent = null;
+    };
   }, [computerId]);
   return <EndpointContext value={endpoint}>{children}</EndpointContext>;
 }
@@ -56,13 +83,21 @@ function endpointError(locale: Locale) {
 }
 
 /** Consent is transient, scoped to the exact computer and daemon configuration revision. */
-export function useSpeechPlaybackRequest(key: SpeechKey | null, onStart: (engine: SpeechEngine) => void) {
+export function useSpeechPlaybackRequest(
+  key: SpeechKey | null,
+  onStart: (engine: SpeechEngine) => void
+) {
   const locale = useLocale();
   const client = useQueryClient();
   const context = use(SpeechContext);
   const endpoint = use(EndpointContext);
-  const [pending, setPending] = useState<{ key: SpeechKey; target: Consent; epoch: number } | null>(null);
-  const eligible = (candidate: SpeechKey) => context && key && sameSpeechKey(candidate, key) &&
+  const [pending, setPending] = useState<{ key: SpeechKey; target: Consent; epoch: number } | null>(
+    null
+  );
+  const eligible = (candidate: SpeechKey) =>
+    context &&
+    key &&
+    sameSpeechKey(candidate, key) &&
     !createSpeechAccessGuard(client, context.scope)(candidate);
 
   const startEndpoint = (candidate: SpeechKey, target: Consent) => {
@@ -71,7 +106,9 @@ export function useSpeechPlaybackRequest(key: SpeechKey | null, onStart: (engine
       synthesizeSpeech(text, target.configurationId, signal, target.computerId).catch(error => {
         if (error instanceof SpeechEndpointError && error.reason === "configuration-changed") {
           if (matchesConsent(consent, target)) consent = null;
-          void client.invalidateQueries({ queryKey: speechStatusOptions(target.computerId).queryKey });
+          void client.invalidateQueries({
+            queryKey: speechStatusOptions(target.computerId).queryKey,
+          });
         }
         throw error;
       })
@@ -99,8 +136,12 @@ export function useSpeechPlaybackRequest(key: SpeechKey | null, onStart: (engine
     else setPending({ key, target, epoch: accountEpoch });
   };
 
-  const current = pending && key && sameSpeechKey(pending.key, key) &&
-    context?.device.preferences.mode === "endpoint" && endpoint?.enabled &&
+  const current =
+    pending &&
+    key &&
+    sameSpeechKey(pending.key, key) &&
+    context?.device.preferences.mode === "endpoint" &&
+    endpoint?.enabled &&
     matchesConsent(pending.target, { ...endpoint, computerId: key.computerId });
   const confirm = () => {
     setPending(null);
@@ -119,20 +160,31 @@ export function useSpeechPlaybackRequest(key: SpeechKey | null, onStart: (engine
   return {
     endpointAvailable: endpoint?.enabled === true,
     request,
-    dialog: current && pending ? (
-      <Dialog open onOpenChange={open => { if (!open) setPending(null); }}>
-        <DialogContent>
-          <DialogTitle>{m.web_chat_speech_endpoint_consent_title({}, { locale })}</DialogTitle>
-          <DialogDescription>
-            {m.web_chat_speech_endpoint_consent_description({ destination: pending.target.destination, computer: pending.target.computerId }, { locale })}
-          </DialogDescription>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setPending(null)}>{m.web_chat_speech_endpoint_cancel({}, { locale })}</Button>
-            <Button onClick={confirm}>{m.web_chat_speech_read_aloud({}, { locale })}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    ) : null,
+    dialog:
+      current && pending ? (
+        <Dialog
+          open
+          onOpenChange={open => {
+            if (!open) setPending(null);
+          }}
+        >
+          <DialogContent>
+            <DialogTitle>{m.web_chat_speech_endpoint_consent_title({}, { locale })}</DialogTitle>
+            <DialogDescription>
+              {m.web_chat_speech_endpoint_consent_description(
+                { destination: pending.target.destination, computer: pending.target.computerId },
+                { locale }
+              )}
+            </DialogDescription>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setPending(null)}>
+                {m.web_chat_speech_endpoint_cancel({}, { locale })}
+              </Button>
+              <Button onClick={confirm}>{m.web_chat_speech_read_aloud({}, { locale })}</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      ) : null,
   };
 }
 
@@ -143,6 +195,8 @@ export function useSpeechModeGuard() {
   const scope = context?.scope;
   useLayoutEffect(() => {
     if (mode === "local") consent = null;
-    return () => { if (scope) sessionSpeech.stopScope(scope); };
+    return () => {
+      if (scope) sessionSpeech.stopScope(scope);
+    };
   }, [mode, scope]);
 }
