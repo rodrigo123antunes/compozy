@@ -90,6 +90,7 @@ type RuntimeDeps struct {
 	ProviderAdapters    core.ProviderAdapterService
 	MarketplaceCatalog  core.MarketplaceCatalogService
 	VoiceModels         *localmodel.Store
+	SpeechAdmission     *core.SpeechAdmission
 	AgentContext        *situation.Service
 	SoulAuthoring       core.SoulAuthoringService
 	AgentMemory         *agentmemory.Store

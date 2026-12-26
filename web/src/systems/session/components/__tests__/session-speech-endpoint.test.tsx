@@ -2,8 +2,12 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SessionSpeechAction, SessionSpeechControls, SessionSpeechScope } from "../session-speech";
-import { fetchSpeechStatus, synthesizeSpeech } from "../../adapters/session-speech-api";
-import { speechStatusOptions } from "../../hooks/use-speech-endpoint";
+import {
+  fetchSpeechStatus,
+  SpeechEndpointError,
+  synthesizeSpeech,
+} from "../../adapters/session-speech-api";
+import { speechStatusOptions } from "../../lib/session-speech-query-options";
 import { saveSpeechPreferences } from "../../lib/session-speech-preferences";
 import { sessionSpeech } from "../../lib/session-speech-coordinator";
 import { prepareSpeechMarkdown } from "../../lib/session-speech-text";
@@ -106,5 +110,19 @@ describe("endpoint read aloud consent", () => {
         "local"
       )
     );
+  });
+
+  it("refreshes availability when synthesis reports a disabled endpoint", async () => {
+    saveSpeechPreferences({ mode: "endpoint" });
+    setup();
+    const read = screen.getByTestId("assistant-message-read-aloud");
+    await waitFor(() => expect(read).toBeEnabled());
+    vi.mocked(fetchSpeechStatus).mockResolvedValue({ enabled: false });
+    vi.mocked(synthesizeSpeech).mockRejectedValue(new SpeechEndpointError("endpoint-unavailable"));
+    fireEvent.click(read);
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Read aloud" }));
+    await waitFor(() => expect(read).toBeDisabled());
+    expect(fetchSpeechStatus).toHaveBeenCalledTimes(2);
+    expect(synthesizeSpeech).toHaveBeenCalledOnce();
   });
 });

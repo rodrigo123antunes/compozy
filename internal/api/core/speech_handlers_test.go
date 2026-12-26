@@ -19,11 +19,15 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func newSpeechHandlerEngine(t *testing.T, speech config.SessionSpeechConfig) *gin.Engine {
+func newSpeechHandlerEngine(t *testing.T, speech config.SessionSpeechConfig, shared ...*core.SpeechAdmission) *gin.Engine {
 	t.Helper()
 	cfg := testutil.ConfigForTest(testutil.NewTestHomePaths(t))
 	cfg.Session.Speech = speech
-	handlers := core.NewBaseHandlers(&core.BaseHandlerConfig{Config: cfg})
+	base := &core.BaseHandlerConfig{Config: cfg}
+	if len(shared) > 0 {
+		base.SpeechAdmission = shared[0]
+	}
+	handlers := core.NewBaseHandlers(base)
 	router := gin.New()
 	router.GET(contract.SpeechStatusPath, handlers.GetSpeechStatus)
 	router.POST(contract.SpeechSynthesisPath, handlers.SynthesizeSpeech)
@@ -171,13 +175,15 @@ func TestSpeechHandlers(t *testing.T) {
 		t.Cleanup(func() { close(release) })
 		cfg := speechConfig(server.URL + "/v1/audio/speech")
 		cfg.Timeout = 10 * time.Second
-		engine := newSpeechHandlerEngine(t, cfg)
+		admission := core.NewSpeechAdmission()
+		engine := newSpeechHandlerEngine(t, cfg, admission)
+		remote := newSpeechHandlerEngine(t, cfg, admission)
 		id := speechStatus(t, engine).ConfigurationID
 		ctx, cancel := context.WithCancel(t.Context())
 		defer cancel()
 		done := make(chan struct{}, 2)
-		for range 2 {
-			go func() { serveVoice(engine, speechRequest(t, ctx, "hello", id)); done <- struct{}{} }()
+		for _, transport := range []*gin.Engine{engine, remote} {
+			go func() { serveVoice(transport, speechRequest(t, ctx, "hello", id)); done <- struct{}{} }()
 		}
 		for range 2 {
 			select {
@@ -186,7 +192,7 @@ func TestSpeechHandlers(t *testing.T) {
 				t.Fatal("request did not start")
 			}
 		}
-		busy := serveVoice(engine, speechRequest(t, t.Context(), "busy", id))
+		busy := serveVoice(remote, speechRequest(t, t.Context(), "busy", id))
 		if busy.Code != 429 || !strings.Contains(busy.Body.String(), "busy") {
 			t.Fatalf("busy = %d %s", busy.Code, busy.Body)
 		}

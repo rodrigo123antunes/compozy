@@ -375,6 +375,14 @@ func scopeForWorkspace(workspaceRoot string) string {
 	return string(compozyconfig.WriteScopeWorkspace)
 }
 
+// Config inspection in an authenticated agent context excludes operator-only speech settings.
+func configDisplayMap(deps commandDeps, cfg *compozyconfig.Config) map[string]any {
+	if agentIdentityEnvironmentPresent(deps) {
+		return compozyconfig.AgentConfigMap(cfg)
+	}
+	return redactedConfigMap(cfg)
+}
+
 func redactedConfigMap(cfg *compozyconfig.Config) map[string]any {
 	return compozyconfig.RedactedConfigMap(cfg)
 }

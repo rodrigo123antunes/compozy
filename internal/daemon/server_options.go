@@ -67,6 +67,7 @@ func httpServerOptions(deps *RuntimeDeps) []httpapi.Option {
 		httpapi.WithContextWindowResolver(sessionContextWindowResolver{catalog: deps.ModelCatalog}),
 		httpapi.WithMarketplaceCatalogService(deps.MarketplaceCatalog),
 		httpapi.WithVoiceModelStore(deps.VoiceModels),
+		httpapi.WithSpeechAdmission(deps.SpeechAdmission),
 		httpapi.WithAgentContext(deps.AgentContext),
 		httpapi.WithRolesStatusProvider(deps.Roles),
 		httpapi.WithSoulAuthoring(deps.SoulAuthoring),

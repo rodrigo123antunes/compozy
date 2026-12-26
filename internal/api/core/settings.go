@@ -43,6 +43,9 @@ func (h *BaseHandlers) UpdateSettingsGeneral(c *gin.Context) {
 		h.respondError(c, StatusForSettingsError(err), err)
 		return
 	}
+	if req.General.Speech != nil && !h.requireSpeechOperator(c) {
+		return
+	}
 	// The deprecated session_timeout field is accepted until its removal in v0.10.0.
 	if req.General.SessionTimeout > 0 {
 		c.Header("Warning", settingsSessionTimeoutDeprecationWarning)

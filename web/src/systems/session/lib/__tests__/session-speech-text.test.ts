@@ -39,6 +39,18 @@ describe("assistant speech text", () => {
     expect(segments.map(segment => segment.text).join("")).toBe(input);
   });
 
+  it("skips whitespace-only chunks at exact segment boundaries without losing spoken text", () => {
+    const answer = "A".repeat(599) + ". Next sentence.";
+    const segments = segmentSpeechText(answer, "en");
+    expect(segments.every(segment => segment.text.trim())).toBe(true);
+    expect(segments.map(segment => segment.index)).toEqual(segments.map((_, index) => index));
+    expect(
+      segments
+        .map(segment => segment.text)
+        .join("")
+        .replace(/\s/g, "")
+    ).toBe(answer.replace(/\s/g, ""));
+  });
   it("rejects an answer over the explicit limit instead of truncating it", () => {
     expect(() => segmentSpeechText("x".repeat(100_001), "en")).toThrow();
     expect(

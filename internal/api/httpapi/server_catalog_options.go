@@ -19,6 +19,11 @@ func WithVoiceModelStore(store *localmodel.Store) Option {
 	}
 }
 
+// WithSpeechAdmission shares the daemon's synthesis concurrency limit across transports.
+func WithSpeechAdmission(admission *core.SpeechAdmission) Option {
+	return func(server *Server) { server.speechAdmission = admission }
+}
+
 // WithMarketplaceCatalogService injects the daemon-owned curated marketplace service.
 func WithMarketplaceCatalogService(service core.MarketplaceCatalogService) Option {
 	return func(server *Server) {

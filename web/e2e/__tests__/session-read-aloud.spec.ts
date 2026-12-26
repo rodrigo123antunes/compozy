@@ -98,17 +98,6 @@ test("configured endpoint reads only after confirming the destination", async ({
       "compozy.speech.playback",
       JSON.stringify({ version: 1, mode: "endpoint", rate: 1.25 })
     );
-    class TestAudio {
-      src = "";
-      playbackRate = 1;
-      onended = null;
-      onerror = null;
-      async play() {}
-      pause() {}
-      removeAttribute() {}
-      load() {}
-    }
-    Object.defineProperty(window, "Audio", { value: TestAudio });
   });
   const requests: unknown[] = [];
   await appPage.route("**/api/voice/speech", route =>
@@ -122,7 +111,13 @@ test("configured endpoint reads only after confirming the destination", async ({
   );
   await appPage.route("**/api/voice/speech/synthesis", async route => {
     requests.push(route.request().postDataJSON());
-    await route.fulfill({ contentType: "audio/mpeg", body: "ID3fixture" });
+    await route.fulfill({
+      contentType: "audio/mpeg",
+      path: path.resolve(
+        path.dirname(fileURLToPath(import.meta.url)),
+        "../fixtures/speech-silence.mp3"
+      ),
+    });
   });
   const workspace =
     runtime.seeded.workspace ??

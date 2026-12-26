@@ -67,6 +67,9 @@ func (s *Server) appTokenAuthMiddleware() gin.HandlerFunc {
 }
 
 func (s *Server) admitAppTokenRequest(c *gin.Context, limiter *remotehost.AuthFailureLimiter) {
+	if isSpeechRoute(c.FullPath()) {
+		c.Header("Cache-Control", "no-store")
+	}
 	origin := strings.TrimSpace(c.GetHeader("Origin"))
 	foreign := false
 	if origin != "" {
@@ -189,14 +192,22 @@ func (s *Server) authenticateAppToken(
 		)
 		return apptoken.Token{}, false
 	}
-	// An app token cannot select destinations for daemon image requests, even without Origin.
-	if c.FullPath() == "/api"+componentImageRoute ||
+	// App tokens cannot use operator-selected destinations, even without Origin.
+	if isOperatorDestinationRoute(c.FullPath()) ||
 		(foreign && (s.appAccess == nil || !s.appAccess(c.Request.Method, c.FullPath()))) {
 		s.warnAppTokenAccess(c, "app_token.route_forbidden", source, token.ID)
 		core.RespondAppTokenError(c, apptoken.ErrRouteForbidden, true)
 		return apptoken.Token{}, false
 	}
 	return token, true
+}
+
+func isOperatorDestinationRoute(path string) bool {
+	return path == "/api"+componentImageRoute || isSpeechRoute(path)
+}
+
+func isSpeechRoute(path string) bool {
+	return path == contract.SpeechStatusPath || path == contract.SpeechSynthesisPath
 }
 
 // isOperatorSessionMove names the session moves that only the operator can start or decide.

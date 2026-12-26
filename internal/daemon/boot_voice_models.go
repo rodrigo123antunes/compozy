@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/compozy/compozy/internal/api/core"
 	compozyconfig "github.com/compozy/compozy/internal/config"
 	"github.com/compozy/compozy/internal/voice/localmodel"
 )
@@ -16,6 +17,7 @@ func (d *Daemon) bootVoiceModels(ctx context.Context, state *bootState, cleanup 
 	if state == nil {
 		return errors.New("daemon: boot voice models state is required")
 	}
+	state.deps.SpeechAdmission = core.NewSpeechAdmission()
 	home := strings.TrimSpace(d.homePaths.HomeDir)
 	if home == "" {
 		return nil

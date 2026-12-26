@@ -14,6 +14,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/compozy/compozy/internal/api/contract"
+	"github.com/compozy/compozy/internal/apptoken"
 	"github.com/compozy/compozy/internal/config"
 	"github.com/compozy/compozy/internal/voice"
 	"github.com/gin-gonic/gin"
@@ -23,6 +24,15 @@ const (
 	SpeechRequestBodyLimit int64 = 8 << 10
 	speechConcurrency            = 2
 )
+
+// SpeechAdmission is owned by a daemon and shared by its local and remote handler sets.
+type SpeechAdmission struct {
+	slots chan struct{}
+}
+
+func NewSpeechAdmission() *SpeechAdmission {
+	return &SpeechAdmission{slots: make(chan struct{}, speechConcurrency)}
+}
 
 var (
 	errSpeechDisabled             = errors.New("speech synthesis is not configured")
@@ -47,13 +57,27 @@ func activeSpeechStatus(cfg config.SessionSpeechConfig) contract.SpeechStatusRes
 	return contract.SpeechStatusResponse{Enabled: true, Destination: endpoint.Scheme + "://" + endpoint.Host, ConfigurationID: "sha256:" + hex.EncodeToString(digest[:])}
 }
 
+func (h *BaseHandlers) requireSpeechOperator(c *gin.Context) bool {
+	if _, app := AppTokenFromContext(c.Request.Context()); app {
+		RespondAppTokenError(c, apptoken.ErrRouteForbidden, true)
+		return false
+	}
+	return h.requireOperatorSurface(c, "assistant speech")
+}
+
 func (h *BaseHandlers) GetSpeechStatus(c *gin.Context) {
 	c.Header("Cache-Control", "no-store")
+	if !h.requireSpeechOperator(c) {
+		return
+	}
 	c.JSON(http.StatusOK, activeSpeechStatus(h.Config.Session.Speech))
 }
 
 func (h *BaseHandlers) SynthesizeSpeech(c *gin.Context) {
 	c.Header("Cache-Control", "no-store")
+	if !h.requireSpeechOperator(c) {
+		return
+	}
 	cfg := h.Config.Session.Speech
 	status := activeSpeechStatus(cfg)
 	if !status.Enabled {
@@ -73,8 +97,8 @@ func (h *BaseHandlers) SynthesizeSpeech(c *gin.Context) {
 		return
 	}
 	select {
-	case h.speechSlots <- struct{}{}:
-		defer func() { <-h.speechSlots }()
+	case h.speechAdmission.slots <- struct{}{}:
+		defer func() { <-h.speechAdmission.slots }()
 	default:
 		h.respondError(c, http.StatusTooManyRequests, errSpeechBusy)
 		return

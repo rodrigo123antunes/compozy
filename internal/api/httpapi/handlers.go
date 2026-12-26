@@ -88,6 +88,7 @@ type handlerConfig struct {
 	providerAdapters      core.ProviderAdapterService
 	marketplaceCatalog    core.MarketplaceCatalogService
 	voiceModels           *localmodel.Store
+	speechAdmission       *core.SpeechAdmission
 	agentContext          core.AgentContextService
 	roles                 core.RolesStatusProvider
 	soulAuthoring         core.SoulAuthoringService
@@ -257,6 +258,7 @@ func coreHandlerDependencies(cfg *handlerConfig) *core.BaseHandlerConfig {
 		ProviderUsage:          cfg.providerUsage,
 		MarketplaceCatalog:     cfg.marketplaceCatalog,
 		VoiceModels:            cfg.voiceModels,
+		SpeechAdmission:        cfg.speechAdmission,
 		AgentContextService:    cfg.agentContext,
 		Roles:                  cfg.roles,
 		SessionHealth:          cfg.sessionHealth,

@@ -93,10 +93,10 @@ export function segmentSpeechText(text: string, locale: string): SpeechSegment[]
   for (const sentence of sentences) {
     const points = Array.from(sentence);
     for (let offset = 0; offset < points.length; offset += MAX_SEGMENT) {
-      segments.push({
-        index: segments.length,
-        text: points.slice(offset, offset + MAX_SEGMENT).join(""),
-      });
+      const chunk = points.slice(offset, offset + MAX_SEGMENT).join("");
+      // Sentence segmentation can put a trailing separator in its own chunk.
+      // Do not dispatch silent chunks to engines that reject whitespace-only input.
+      if (chunk.trim()) segments.push({ index: segments.length, text: chunk });
     }
   }
   return segments;

@@ -164,6 +164,9 @@ func uploadRouteBodyLimits(session config.SessionConfig) map[string]int64 {
 
 func requestBodyLimitMiddlewareWithUploadLimits(maxBytes int64, uploadLimits map[string]int64) gin.HandlerFunc {
 	return func(c *gin.Context) {
+		if isSpeechRoute(c.FullPath()) {
+			c.Header("Cache-Control", "no-store")
+		}
 		if maxBytes <= 0 || c.Request == nil || c.Request.Body == nil || c.Request.Body == http.NoBody {
 			c.Next()
 			return

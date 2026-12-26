@@ -66,6 +66,7 @@ func (s *Server) handlerDependencies() handlerConfig {
 		providerAdapters:      s.providerAdapters,
 		marketplaceCatalog:    s.marketplaceCatalog,
 		voiceModels:           s.voiceModels,
+		speechAdmission:       s.speechAdmission,
 		agentContext:          s.agentContext,
 		roles:                 s.roles,
 		soulAuthoring:         s.soulAuthoring,

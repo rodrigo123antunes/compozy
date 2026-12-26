@@ -10,17 +10,16 @@ import {
   DialogTitle,
   toast,
 } from "@compozy/ui";
-import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, use, useLayoutEffect, useState, type ReactNode } from "react";
 
 import { onAccountScopeEvicted, type ComputerId } from "@/lib/computer-scope";
 import {
-  fetchSpeechStatus,
   SpeechEndpointError,
   synthesizeSpeech,
   type SpeechEndpointStatus,
 } from "../adapters/session-speech-api";
-import { sessionKeysFor } from "../lib/query-keys";
+import { speechStatusOptions } from "../lib/session-speech-query-options";
 import { createSpeechAccessGuard } from "../lib/session-speech-access";
 import { SpeechContext } from "../lib/session-speech-context";
 import { createEndpointSpeechEngine } from "../lib/session-speech-endpoint-engine";
@@ -40,13 +39,6 @@ function matchesConsent(value: Consent | null, target: Consent) {
     value.destination === target.destination
   );
 }
-
-export const speechStatusOptions = (computerId: ComputerId) =>
-  queryOptions({
-    queryKey: sessionKeysFor(computerId).speechStatus(),
-    queryFn: ({ signal }) => fetchSpeechStatus(signal, computerId),
-    retry: false,
-  });
 
 const EndpointContext = createContext<SpeechEndpointStatus | undefined>(undefined);
 
@@ -104,7 +96,10 @@ export function useSpeechPlaybackRequest(
     if (!eligible(candidate)) return;
     const engine = createEndpointSpeechEngine((text, signal) =>
       synthesizeSpeech(text, target.configurationId, signal, target.computerId).catch(error => {
-        if (error instanceof SpeechEndpointError && error.reason === "configuration-changed") {
+        if (
+          error instanceof SpeechEndpointError &&
+          (error.reason === "configuration-changed" || error.reason === "endpoint-unavailable")
+        ) {
           if (matchesConsent(consent, target)) consent = null;
           void client.invalidateQueries({
             queryKey: speechStatusOptions(target.computerId).queryKey,

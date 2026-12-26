@@ -44,6 +44,15 @@ func (h *BaseHandlers) getSettingsSection(c *gin.Context, section settingspkg.Se
 		return
 	}
 
+	// Agent and local app-token callers retain their existing General access, but the operator-only
+	// speech destination is not part of their settings projection.
+	_, app := AppTokenFromContext(c.Request.Context())
+	if app || hasAgentCallerIdentityCredentials(agentCallerCredentialsFromRequest(c)) {
+		if general, ok := payload.(contract.SettingsGeneralResponse); ok {
+			general.Config.Speech = nil
+			payload = general
+		}
+	}
 	if manager, ok := payload.(contract.SettingsWindowManagerResponse); ok {
 		projectWindowManagerShortcuts(c, &manager)
 		payload = manager

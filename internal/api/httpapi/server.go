@@ -104,6 +104,7 @@ type Server struct {
 	providerAdapters      core.ProviderAdapterService
 	marketplaceCatalog    core.MarketplaceCatalogService
 	voiceModels           *localmodel.Store
+	speechAdmission       *core.SpeechAdmission
 	agentContext          core.AgentContextService
 	roles                 core.RolesStatusProvider
 	soulAuthoring         core.SoulAuthoringService

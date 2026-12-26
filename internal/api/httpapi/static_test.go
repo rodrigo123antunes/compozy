@@ -46,7 +46,7 @@ func TestStaticRoutesServeEmbeddedIndexForRootAndDeepLinks(t *testing.T) {
 		}
 		const expectedContentSecurityPolicy = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; " +
 			"style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; " +
-			"connect-src 'self'; worker-src 'self' blob:; frame-src 'self'; frame-ancestors 'none'; " +
+			"connect-src 'self'; media-src 'self' blob:; worker-src 'self' blob:; frame-src 'self'; frame-ancestors 'none'; " +
 			"object-src 'none'; base-uri 'self'; form-action 'self'"
 		if got := rootResp.Header().Get("Content-Security-Policy"); got != expectedContentSecurityPolicy {
 			t.Fatalf("GET / Content-Security-Policy = %q, want exact production policy", got)

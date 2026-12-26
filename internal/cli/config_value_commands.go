@@ -127,7 +127,7 @@ func newConfigShowCommand(deps commandDeps) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			configMap := redactedConfigMap(&cfg)
+			configMap := configDisplayMap(deps, &cfg)
 			entries := flattenConfigEntries(configMap)
 			record := configShowRecord{
 				Scope:         scopeForWorkspace(resolvedWorkspace),
@@ -158,7 +158,7 @@ func newConfigListCommand(deps commandDeps) *cobra.Command {
 				Scope:         scopeForWorkspace(resolvedWorkspace),
 				WorkspaceRoot: resolvedWorkspace,
 				Redacted:      true,
-				Entries:       flattenConfigEntries(redactedConfigMap(&cfg)),
+				Entries:       flattenConfigEntries(configDisplayMap(deps, &cfg)),
 			}
 			return writeCommandOutput(cmd, configListBundle(record))
 		},
@@ -195,7 +195,7 @@ func newConfigGetCommand(deps commandDeps) *cobra.Command {
 					Path: path, Value: discovery, Redacted: false,
 				}))
 			}
-			configMap := redactedConfigMap(&cfg)
+			configMap := configDisplayMap(deps, &cfg)
 			for _, entry := range flattenConfigEntries(configMap) {
 				if entry.Path == path {
 					return writeCommandOutput(cmd, configValueBundle(configValueRecord(entry)))

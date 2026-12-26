@@ -3,7 +3,7 @@ import { useLocale } from "@compozy/i18n/react";
 import { NativeSelect, NativeSelectOption } from "@compozy/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useCurrentComputerId } from "@/hooks/use-current-computer-id";
-import { speechStatusOptions } from "../hooks/use-speech-endpoint";
+import { speechStatusOptions } from "../lib/session-speech-query-options";
 import { useMemo } from "react";
 
 import { SettingRow, SettingsGroup } from "@/systems/settings";
@@ -37,7 +37,11 @@ export function SessionSpeechSettings() {
   return (
     <SettingsGroup
       title={m.web_chat_speech_read_aloud({}, { locale })}
-      description={m.web_chat_speech_mode_description({}, { locale })}
+      description={
+        endpointMode
+          ? m.web_chat_speech_mode_description({}, { locale })
+          : m.web_chat_speech_device_only({}, { locale })
+      }
     >
       <SettingRow
         label={modeLabel}

@@ -160,3 +160,20 @@ func TestRequestBodyLimitRejectsOversizedChunkedAPIRequestsContract(t *testing.T
 		}
 	})
 }
+
+func TestSpeechRequestBodyLimit(t *testing.T) {
+	t.Parallel()
+	server := newDefaultServer(newTestHomePaths(t))
+	engine := gin.New()
+	engine.Use(requestBodyLimitMiddlewareWithUploadLimits(maxAPIRequestBodyBytes, uploadRouteBodyLimits(server.config.Session)))
+	engine.POST(contract.SpeechSynthesisPath, func(c *gin.Context) {
+		t.Error("oversized speech body reached synthesis handler")
+		c.Status(http.StatusOK)
+	})
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, contract.SpeechSynthesisPath, strings.NewReader(strings.Repeat("x", int(core.SpeechRequestBodyLimit+1))))
+	response := httptest.NewRecorder()
+	engine.ServeHTTP(response, request)
+	if response.Code != http.StatusRequestEntityTooLarge || response.Header().Get("Cache-Control") != "no-store" {
+		t.Fatalf("speech limit response = %d, cache-control=%q", response.Code, response.Header().Get("Cache-Control"))
+	}
+}
