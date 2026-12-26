@@ -144,8 +144,9 @@ func configPathIsTrustRoot(path []string) bool {
 	case toolSurfaceMarketplaceKey:
 		return len(path) >= 3 && path[1] == "catalog" && path[2] == configBaseURLKey
 	case sessionConfigKey:
-		// The dictation endpoint receives microphone audio, so agents must not redirect it.
-		return len(path) >= 3 && path[1] == "voice" && path[2] == "endpoint"
+		// Dictation destinations and synthesis configuration determine where user content goes.
+		return len(path) >= 2 && (path[1] == "speech" ||
+			(len(path) >= 3 && path[1] == "voice" && path[2] == "endpoint"))
 	}
 	return false
 }

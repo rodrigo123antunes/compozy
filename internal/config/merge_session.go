@@ -24,6 +24,7 @@ func (o sessionOverlay) Apply(dst *SessionConfig) {
 	o.Move.apply(&dst.Move)
 	o.Checkpoints.apply(&dst.Checkpoints)
 	o.Voice.Apply(&dst.Voice)
+	o.Speech.Apply(&dst.Speech)
 }
 
 func (o sessionLimitsOverlay) Apply(dst *SessionLimitsConfig) {

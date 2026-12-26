@@ -1621,6 +1621,30 @@ text. Restart the daemon after changing these paths.
 
 See [On-device dictation](/docs/sessions/composer#on-device-dictation) to select a microphone, download the model and recover a partial recording.
 
+## `[session.speech]`
+
+Assistant read-aloud defaults to an installed on-device voice. An operator can optionally configure a
+separate OpenAI-compatible synthesis service. The device must select endpoint playback and explicitly
+consent to the destination before sending any response text. Only the visible assistant prose is sent,
+in segments of at most 600 Unicode codepoints, through the selected computer's daemon.
+
+```toml
+[session.speech]
+endpoint = "http://127.0.0.1:8080/v1/audio/speech"
+model = "tts-1"
+voice = "alloy"
+timeout = "30s"
+```
+
+The URL is the full synthesis route, using HTTPS or loopback HTTP. Clear it (the default) to disable
+endpoint playback. Model and voice are required when enabled; timeout defaults to 30 seconds and
+must be between 1 second and 2 minutes. All keys are operator-only and restart-required. URL
+credentials, query strings, fragments, redirects and reused model credentials are not accepted.
+The service receives `model`, `voice`, `input` and `response_format: "mp3"` as JSON; it must return
+`audio/mpeg` (maximum 4 MiB). No response text or audio is cached by Compozy. A hosted service that
+requires credentials must be placed behind an operator-managed proxy. Playback does not fall back
+automatically. This configuration does not affect composer dictation.
+
 ## `[session.supervision]`
 
 Session supervision uses fresh work evidence across live sessions. `quiet_after` and `stop_grace`

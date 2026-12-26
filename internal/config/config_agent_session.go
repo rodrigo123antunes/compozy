@@ -71,6 +71,7 @@ type SessionConfig struct {
 	Spawn            SessionSpawnConfig        `toml:"spawn"`
 	ComponentCatalog bool                      `toml:"component_catalog"`
 	Voice            SessionVoiceConfig        `toml:"voice"`
+	Speech           SessionSpeechConfig       `toml:"speech"`
 }
 
 // SessionStopConfig bounds the cooperative phase before process termination.

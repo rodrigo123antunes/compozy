@@ -35,6 +35,8 @@ type SettingsGeneralConfigPayload struct {
 	Timezone *string `json:"timezone,omitempty"`
 	// Voice mirrors [session.voice]; omitted on update keeps the current value.
 	Voice *SettingsVoicePayload `json:"voice,omitzero"`
+	// Speech mirrors [session.speech]; omitted on update keeps the current value.
+	Speech *SettingsSpeechPayload `json:"speech,omitzero"`
 }
 
 type SettingsBrowserPayload struct {
@@ -68,6 +70,14 @@ type SettingsVoicePayload struct {
 	Language string `json:"language"`
 	Timeout  string `json:"timeout"`
 	MaxBytes int64  `json:"max_bytes"`
+}
+
+// SettingsSpeechPayload projects the operator-owned synthesis settings.
+type SettingsSpeechPayload struct {
+	Endpoint string `json:"endpoint"`
+	Model    string `json:"model"`
+	Voice    string `json:"voice"`
+	Timeout  string `json:"timeout"`
 }
 
 // SettingsDesktopPayload projects the [desktop] block read by the desktop app.

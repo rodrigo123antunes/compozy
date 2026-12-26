@@ -18,6 +18,13 @@ function speechStatus(phase: SpeechPhase, failure: SpeechFailure | null, locale:
   switch (phase) {
     case "error":
       if (failure === "unavailable") return m.web_chat_speech_unavailable({}, { locale });
+      if (failure === "endpoint-unavailable") return m.web_chat_speech_endpoint_unavailable({}, { locale });
+      if (failure === "configuration-changed") return m.web_chat_speech_endpoint_changed({}, { locale });
+      if (failure === "busy") return m.web_chat_speech_endpoint_busy({}, { locale });
+      if (failure === "timeout") return m.web_chat_speech_endpoint_timeout({}, { locale });
+      if (failure === "network") return m.web_chat_speech_endpoint_network({}, { locale });
+      if (failure === "unsupported-audio") return m.web_chat_speech_endpoint_audio({}, { locale });
+      if (failure === "playback-rejected") return m.web_chat_speech_endpoint_playback({}, { locale });
       if (failure === "too-long") return m.web_chat_speech_too_long({}, { locale });
       return m.web_chat_speech_failed({}, { locale });
     case "ended":

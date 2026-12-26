@@ -258,6 +258,7 @@ type BaseHandlers struct {
 	terminalCatalog           *terminalCatalog
 	// voiceModels is the daemon-owned on-device dictation model store, shared by every transport.
 	voiceModels  *localmodel.Store
+	speechSlots  chan struct{}
 	filePreviews *filePreviewGrants
 	// sessionCreates holds the recent keyed create requests of this transport.
 	sessionCreates sessionCreateReplays
@@ -280,6 +281,7 @@ func NewBaseHandlers(cfg *BaseHandlerConfig) *BaseHandlers {
 	handlers.Ingress = cfg.Ingress
 	handlers.MigrationNotices = cfg.MigrationNotices
 	handlers.voiceModels = cfg.VoiceModels
+	handlers.speechSlots = make(chan struct{}, speechConcurrency)
 	handlers.filePreviews = newFilePreviewGrants(defaults.now)
 	handlers.applyAuthoredContextConfig(cfg)
 	handlers.streamDone = cfg.StreamDone

@@ -9,6 +9,7 @@ function voice(uri: string, lang: string, localService: boolean): SpeechSynthesi
 const prefs: SpeechPreferences = {
   version: 1,
   mode: "local",
+  mode: "local",
   voiceURI: null,
   language: null,
   rate: 1.25,

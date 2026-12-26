@@ -26,6 +26,7 @@ func defaultSessionConfig() SessionConfig {
 		Checkpoints:      DefaultSessionCheckpointsConfig(),
 		Attachments:      DefaultSessionAttachmentsConfig(),
 		Voice:            DefaultSessionVoiceConfig(),
+		Speech:           DefaultSessionSpeechConfig(),
 	}
 }
 

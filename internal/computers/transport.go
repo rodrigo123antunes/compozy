@@ -26,6 +26,7 @@ const (
 	// patientHeaderTimeout covers the longest accepted transcription plus upload and reply time.
 	// It also covers a prompt that starts the agent runtime before the remote daemon answers.
 	patientHeaderTimeout = config.MaxSessionVoiceTimeout + 15*time.Second
+	speechHeaderTimeout  = config.MaxSessionSpeechTimeout + 15*time.Second
 	tunnelTimeout        = remoteclient.DefaultDialTimeout
 	policyCloseDrain     = 1500 * time.Millisecond
 	maxTunnelResponse    = 64 << 10
@@ -42,6 +43,7 @@ type tunnel struct {
 	moveTransport *http.Transport
 	// patient serves the few routes whose reply waits on slow work; see WaitsForWork.
 	patient *http.Transport
+	speech  *http.Transport
 	wait    *http.Transport
 	// health serves only the checks, so they never wait for a stream that bridged requests hold.
 	health *http.Transport
@@ -133,6 +135,8 @@ func dialTunnel(
 	}
 	t := &tunnel{Tunnel: shared}
 	t.transport, t.patient = tunnelTransports(t.dialReceived, headerTimeout, patientHeaderTimeout)
+	t.speech = t.transport.Clone()
+	t.speech.ResponseHeaderTimeout = speechHeaderTimeout
 	// Move peers have a controller-owned deadline that includes the target setup allowance.
 	t.moveTransport = t.transport.Clone()
 	t.moveTransport.ResponseHeaderTimeout = 0
@@ -170,6 +174,9 @@ func (t *tunnel) transportFor(req *http.Request) *http.Transport {
 	if _, bounded := req.Context().Deadline(); bounded && movePeerCanWaitForHeaders(req) {
 		return t.moveTransport
 	}
+	if req.Method == http.MethodPost && req.URL.Path == speechSynthesisPath {
+		return t.speech
+	}
 	if WaitsForWork(req.Method, req.URL.Path) {
 		if strings.HasSuffix(req.URL.Path, "/wait") && req.Method == http.MethodPost {
 			return t.wait
@@ -184,6 +191,7 @@ func (t *tunnel) close() {
 	t.transport.CloseIdleConnections()
 	t.moveTransport.CloseIdleConnections()
 	t.patient.CloseIdleConnections()
+	t.speech.CloseIdleConnections()
 	t.wait.CloseIdleConnections()
 	t.health.CloseIdleConnections()
 }

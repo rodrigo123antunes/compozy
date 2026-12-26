@@ -491,5 +491,10 @@
     "web_routes_chrome_logins_paused_protection_missing": "This installation cannot protect the imported logins. Install or update the CompozyOS desktop app.",
     "web_routes_chrome_logins_paused_source_missing": "The {browser} profile {name} does not exist. The imported logins stay.",
     "web_routes_chrome_logins_background_profile": "{profile} (background)",
-    "web_routes_chrome_logins_desktop_profile": "{profile} (this computer)"
+    "web_routes_chrome_logins_desktop_profile": "{profile} (this computer)",
+    "web_routes_speech_endpoint_title": "Assistant speech endpoint",
+    "web_routes_speech_endpoint_description": "Optional OpenAI-compatible text-to-speech endpoint. Leave the URL empty to disable. Use HTTPS or loopback HTTP, without credentials or query parameters. Changes apply after CompozyOS restarts.",
+    "web_routes_speech_endpoint_url": "Text-to-speech URL",
+    "web_routes_speech_endpoint_voice": "Voice",
+    "web_routes_speech_endpoint_timeout": "Request timeout"
 }

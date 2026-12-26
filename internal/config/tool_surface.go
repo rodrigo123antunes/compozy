@@ -205,6 +205,15 @@ func RedactedConfigMap(cfg *Config) map[string]any {
 	return values
 }
 
+// AgentConfigMap omits operator-only speech destinations and preferences from native tools.
+func AgentConfigMap(cfg *Config) map[string]any {
+	values := RedactedConfigMap(cfg)
+	if session, ok := values["session"].(map[string]any); ok {
+		delete(session, "speech")
+	}
+	return values
+}
+
 // FlattenConfigEntries returns deterministic flattened config entries.
 func FlattenConfigEntries(configMap map[string]any) []Entry {
 	entries := make([]Entry, 0)

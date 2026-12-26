@@ -1337,6 +1337,30 @@ compozy config set session.voice.endpoint http://127.0.0.1:8178/v1/audio/transcr
 
 Consulte [Ditado no dispositivo](/docs/sessions/composer#on-device-dictation) para escolher o microfone, obter o modelo e recuperar uma gravação incompleta.
 
+## `[session.speech]`
+
+Por padrão, a leitura em voz alta usa uma voz instalada no dispositivo. O operador pode configurar
+um serviço de síntese compatível com OpenAI, separado do ditado. O dispositivo precisa selecionar o
+modo endpoint e confirmar o destino antes de transmitir texto. Apenas a prosa visível do assistente
+é enviada, em segmentos de até 600 pontos de código Unicode, pelo daemon do computador selecionado.
+
+```toml
+[session.speech]
+endpoint = "http://127.0.0.1:8080/v1/audio/speech"
+model = "tts-1"
+voice = "alloy"
+timeout = "30s"
+```
+
+A URL deve conter a rota completa de síntese e usar HTTPS ou HTTP de loopback. Deixe-a vazia (padrão)
+para desativar o endpoint. Modelo e voz são obrigatórios quando habilitado; o tempo limite padrão é
+30 segundos e deve estar entre 1 segundo e 2 minutos. Todas as chaves são exclusivas do operador e
+exigem reiniciar o daemon. Credenciais na URL, parâmetros de consulta, fragmentos, redirecionamentos
+e credenciais reutilizadas do modelo não são aceitos. O serviço recebe `model`, `voice`, `input` e
+`response_format: "mp3"` em JSON e deve retornar `audio/mpeg` (até 4 MiB). O Compozy não armazena o texto
+ou o áudio em cache. Serviços que precisam de credenciais devem ficar atrás de um proxy gerenciado
+pelo operador. Não existe fallback automático. O ditado do compositor permanece independente.
+
 ## `[session.supervision]`
 
 A supervisão usa sinais recentes de trabalho das sessões ativas. `quiet_after` e `stop_grace` detectam turnos travados. O tempo de silêncio só aumenta enquanto um turno em andamento aguarda o agente. Uma sessão à espera de uma resposta sua nunca recebe um aviso nem para por inatividade. `idle_release_after` libera silenciosamente o processo do agente de uma sessão ociosa quando o agente aceita `session/load` do ACP. A sessão permanece ativa e o próximo prompt volta a vincular um runtime. Monitores de qualquer tipo gerenciados pelo daemon, uma entrada retida e terminais que sobrevivem ao processo do agente podem permanecer ativos durante a liberação. Outros sinais de trabalho e fontes desconhecidas ainda impedem a liberação. Consulte [ciclo de vida da sessão](/docs/sessions/lifecycle#runtime-activity-supervision) para saber mais sobre a validade dos sinais, os avisos de silêncio, os alertas de fontes desconhecidas, as etapas de parada e a [liberação do runtime ocioso](/docs/sessions/lifecycle#idle-runtime-release).

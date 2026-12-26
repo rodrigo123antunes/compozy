@@ -610,3 +610,38 @@ func TestAppTokenLoopAggregateAdmission(t *testing.T) {
 		})
 	}
 }
+
+func TestSpeechAppTokenAdmission(t *testing.T) {
+	t.Parallel()
+	for _, route := range []struct{ method, path string }{
+		{http.MethodGet, "/api/voice/speech"},
+		{http.MethodPost, "/api/voice/speech/synthesis"},
+	} {
+		t.Run("Should deny app tokens on "+route.path, func(t *testing.T) {
+			t.Parallel()
+			auth := appTokenHTTPAuthenticatorStub{
+				origin: func(string) bool { return true },
+				authenticate: func(context.Context, string) (apptoken.Token, error) {
+					return apptoken.Token{ID: "apt_speech", Origins: []string{"http://a.test"}}, nil
+				},
+			}
+			router := newAppTokenTestRouter(t, appTokenTestHost, auth, func(method, path string) bool {
+				for _, op := range apispec.Operations() {
+					if op.Method == method && op.Path == path {
+						return op.AppAccess == apispec.AppAccessAllowed
+					}
+				}
+				return false
+			}, nil)
+			router.Handle(route.method, route.path, func(c *gin.Context) {
+				t.Error("app token reached speech handler")
+				c.Status(http.StatusOK)
+			})
+			for _, origin := range []string{"", "http://127.0.0.1:2123", "http://a.test"} {
+				response := httptest.NewRecorder()
+				router.ServeHTTP(response, appTokenTestRequest(t, route.method, route.path, origin, "cpz_app_valid"))
+				assertAppTokenHTTPResponse(t, response, http.StatusForbidden, "app_token_route_forbidden")
+			}
+		})
+	}
+}

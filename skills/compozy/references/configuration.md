@@ -1061,3 +1061,5 @@ proxy allows the highest finite tool wait (24h), the maximum tool approval wait
 unbounded clarification or extension tool wait remains open while the daemon
 reports progress. If the daemon stops responding, the proxy closes the request
 when that budget elapses. Caller deadlines and cancellation still apply.
+
+**Assistant speech endpoint:** `session.speech.endpoint`, `session.speech.model`, `session.speech.voice` and `session.speech.timeout` are operator-only, restart-required trust roots. Their values are not exposed by agent config hooks. They configure optional endpoint-backed assistant read-aloud independently of `session.voice` dictation. Do not request or propagate provider credentials; ask the operator to configure the destination through General settings or the operator CLI.

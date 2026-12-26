@@ -263,5 +263,20 @@
     "web_chat_speech_voice": "Reading voice",
     "web_chat_speech_speed": "Reading speed",
     "web_chat_speech_automatic": "Automatic",
-    "web_chat_speech_device_only": "Read assistant responses using installed voices on this device. Changes apply to the next playback."
+    "web_chat_speech_device_only": "Read assistant responses using installed voices on this device. Changes apply to the next playback.",
+    "web_chat_speech_mode": "Playback mode",
+    "web_chat_speech_mode_local": "On-device",
+    "web_chat_speech_mode_endpoint": "Configured speech endpoint",
+    "web_chat_speech_mode_description": "Choose where assistant responses are converted to speech. On-device playback is the default.",
+    "web_chat_speech_endpoint_destination": "Configured destination: {destination}",
+    "web_chat_speech_endpoint_unavailable": "Speech endpoint unavailable on this computer.",
+    "web_chat_speech_endpoint_consent_title": "Send this response to the speech endpoint?",
+    "web_chat_speech_endpoint_consent_description": "Visible response text will be sent in segments through computer {computer} to {destination}. This may be an external service. Consent lasts only for this computer and endpoint configuration.",
+    "web_chat_speech_endpoint_cancel": "Cancel",
+    "web_chat_speech_endpoint_changed": "The speech endpoint configuration changed. Confirm the new destination to replay.",
+    "web_chat_speech_endpoint_busy": "The speech endpoint is busy. Try again.",
+    "web_chat_speech_endpoint_timeout": "The speech request timed out.",
+    "web_chat_speech_endpoint_network": "Could not reach the speech endpoint.",
+    "web_chat_speech_endpoint_audio": "The speech endpoint returned unsupported audio.",
+    "web_chat_speech_endpoint_playback": "The browser could not play the returned audio."
 }

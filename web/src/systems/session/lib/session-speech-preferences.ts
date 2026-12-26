@@ -28,6 +28,7 @@ export function normalizeSpeechPreferences(value: unknown): SpeechPreferences {
   const candidate = value as Partial<SpeechPreferences>;
   return {
     ...DEFAULT_SPEECH_PREFERENCES,
+    mode: candidate.mode === "endpoint" ? "endpoint" : "local",
     voiceURI:
       typeof candidate.voiceURI === "string" && candidate.voiceURI.length > 0
         ? candidate.voiceURI

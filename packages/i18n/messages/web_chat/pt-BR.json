@@ -263,5 +263,20 @@
     "web_chat_speech_voice": "Voz da leitura",
     "web_chat_speech_speed": "Velocidade da leitura",
     "web_chat_speech_automatic": "Automático",
-    "web_chat_speech_device_only": "Leia as respostas do assistente usando as vozes instaladas neste dispositivo. As alterações se aplicam à próxima reprodução."
+    "web_chat_speech_device_only": "Leia as respostas do assistente usando as vozes instaladas neste dispositivo. As alterações se aplicam à próxima reprodução.",
+    "web_chat_speech_mode": "Modo de reprodução",
+    "web_chat_speech_mode_local": "No dispositivo",
+    "web_chat_speech_mode_endpoint": "Endpoint de voz configurado",
+    "web_chat_speech_mode_description": "Escolha onde as respostas do assistente são convertidas em voz. O padrão é reproduzir no dispositivo.",
+    "web_chat_speech_endpoint_destination": "Destino configurado: {destination}",
+    "web_chat_speech_endpoint_unavailable": "Endpoint de voz indisponível neste computador.",
+    "web_chat_speech_endpoint_consent_title": "Enviar esta resposta ao endpoint de voz?",
+    "web_chat_speech_endpoint_consent_description": "O texto visível da resposta será enviado em segmentos pelo computador {computer} para {destination}. Esse destino pode ser um serviço externo. O consentimento vale apenas para este computador e esta configuração.",
+    "web_chat_speech_endpoint_cancel": "Cancelar",
+    "web_chat_speech_endpoint_changed": "A configuração do endpoint de voz mudou. Confirme o novo destino para reproduzir novamente.",
+    "web_chat_speech_endpoint_busy": "O endpoint de voz está ocupado. Tente novamente.",
+    "web_chat_speech_endpoint_timeout": "A solicitação de voz excedeu o tempo limite.",
+    "web_chat_speech_endpoint_network": "Não foi possível acessar o endpoint de voz.",
+    "web_chat_speech_endpoint_audio": "O endpoint de voz retornou áudio incompatível.",
+    "web_chat_speech_endpoint_playback": "O navegador não conseguiu reproduzir o áudio retornado."
 }

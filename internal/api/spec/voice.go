@@ -3,7 +3,7 @@ package spec
 import "github.com/compozy/compozy/internal/api/contract"
 
 func voiceOperations() []OperationSpec {
-	return append([]OperationSpec{
+	operations := append([]OperationSpec{
 		{
 			Method:      httpMethodGet,
 			Path:        contract.VoiceStatusPath,
@@ -36,6 +36,7 @@ func voiceOperations() []OperationSpec {
 			},
 		},
 	}, voiceLocalModelOperations()...)
+	return append(operations, speechOperations()...)
 }
 
 // voiceLocalModelOperations cover the model the browser runs when no endpoint is configured.

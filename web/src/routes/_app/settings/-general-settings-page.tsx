@@ -48,6 +48,7 @@ import { SessionDefaultsGroup } from "./-general-session-defaults";
 import { generalUpdateNeedsAttention } from "./-general-update-attention";
 import { GeneralUpdateSection } from "./-general-update-section";
 import { IdleReleaseSelect } from "./-idle-release-select";
+import { SpeechEndpointSection } from "./-general-speech-endpoint-section";
 import { VoiceDictationSection } from "./-general-voice-section";
 import { SessionSpeechSettings } from "@/systems/session/components/session-speech-settings";
 
@@ -431,6 +432,7 @@ export function GeneralSettingsPage() {
       </SettingsGroup>
 
       <VoiceDictationSection disabled={page.isSaving} draft={draft} setDraft={setDraft} />
+      <SpeechEndpointSection disabled={page.isSaving} draft={draft} setDraft={setDraft} />
       <SessionSpeechSettings />
 
       <TimezoneSection draft={draft} setDraft={setDraft} runtime={envelope.runtime} />

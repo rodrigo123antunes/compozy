@@ -491,5 +491,10 @@
     "web_routes_chrome_logins_paused_protection_missing": "Esta instalação não consegue proteger os logins importados. Instale ou atualize o app do CompozyOS para computador.",
     "web_routes_chrome_logins_paused_source_missing": "O perfil {name} do {browser} não existe. Os logins importados permanecem.",
     "web_routes_chrome_logins_background_profile": "{profile} (segundo plano)",
-    "web_routes_chrome_logins_desktop_profile": "{profile} (este computador)"
+    "web_routes_chrome_logins_desktop_profile": "{profile} (este computador)",
+    "web_routes_speech_endpoint_title": "Endpoint de voz do assistente",
+    "web_routes_speech_endpoint_description": "Endpoint opcional de texto para voz compatível com OpenAI. Deixe a URL vazia para desativar. Use HTTPS ou HTTP de loopback, sem credenciais nem parâmetros de consulta. Alterações são aplicadas após reiniciar o CompozyOS.",
+    "web_routes_speech_endpoint_url": "URL de texto para voz",
+    "web_routes_speech_endpoint_voice": "Voz",
+    "web_routes_speech_endpoint_timeout": "Tempo limite da solicitação"
 }

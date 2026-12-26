@@ -225,7 +225,10 @@ func (c SessionConfig) Validate() error {
 		return err
 	}
 
-	return c.Voice.Validate()
+	if err := c.Voice.Validate(); err != nil {
+		return err
+	}
+	return c.Speech.Validate()
 }
 
 // Validate keeps the deprecated session.limits.timeout value well formed.

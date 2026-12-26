@@ -65,6 +65,7 @@ func diffGeneralSettings(cfg *compozyconfig.Config, desired GeneralSettings) []s
 	}
 	changed = append(changed, diffBrowserSettings(cfg.Browser, desired.Browser)...)
 	changed = append(changed, diffVoiceSettings(cfg.Session.Voice, desired.Voice)...)
+	changed = append(changed, diffSpeechSettings(cfg.Session.Speech, desired.Speech)...)
 	return changed
 }
 
@@ -159,6 +160,11 @@ func applyGeneralSettings(
 	}
 	if settings.Voice != nil {
 		if err := applyVoiceSettings(editor, *settings.Voice); err != nil {
+			return err
+		}
+	}
+	if settings.Speech != nil {
+		if err := applySpeechSettings(editor, *settings.Speech); err != nil {
 			return err
 		}
 	}

@@ -1,5 +1,5 @@
 export type SpeechPhase = "idle" | "loading" | "playing" | "paused" | "ended" | "error";
-export type SpeechFailure = "unavailable" | "timeout" | "failed" | "too-long";
+export type SpeechFailure = "unavailable" | "timeout" | "failed" | "too-long" | "configuration-changed" | "endpoint-unavailable" | "busy" | "network" | "unsupported-audio" | "playback-rejected";
 export interface SpeechScope {
   ownerId: string;
   computerId: string;
@@ -18,7 +18,7 @@ export interface SpeechKey extends SpeechScope {
 }
 export interface SpeechPreferences {
   version: 1;
-  mode: "local";
+  mode: "local" | "endpoint";
   voiceURI: string | null;
   language: string | null;
   rate: number;

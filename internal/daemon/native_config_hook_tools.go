@@ -55,7 +55,7 @@ func (n *daemonNativeTools) configShow(
 	if err != nil {
 		return toolspkg.ToolResult{}, nativeConfigValidationError(req.ToolID, err)
 	}
-	configMap := compozyconfig.RedactedConfigMap(&cfg)
+	configMap := compozyconfig.AgentConfigMap(&cfg)
 	return structuredResult(map[string]any{
 		nativeConfigHookToolsScopeKey:         nativeScopeForWorkspace(workspaceRoot),
 		nativeConfigHookToolsWorkspaceRootKey: workspaceRoot,
@@ -81,7 +81,7 @@ func (n *daemonNativeTools) configList(
 	if err != nil {
 		return toolspkg.ToolResult{}, nativeConfigValidationError(req.ToolID, err)
 	}
-	entries := compozyconfig.FlattenConfigEntries(compozyconfig.RedactedConfigMap(&cfg))
+	entries := compozyconfig.FlattenConfigEntries(compozyconfig.AgentConfigMap(&cfg))
 	return structuredResult(map[string]any{
 		nativeConfigHookToolsScopeKey:         nativeScopeForWorkspace(workspaceRoot),
 		nativeConfigHookToolsWorkspaceRootKey: workspaceRoot,
@@ -107,7 +107,7 @@ func (n *daemonNativeTools) configGet(
 	if err != nil {
 		return toolspkg.ToolResult{}, nativeConfigValidationError(req.ToolID, err)
 	}
-	entries := compozyconfig.FlattenConfigEntries(compozyconfig.RedactedConfigMap(&cfg))
+	entries := compozyconfig.FlattenConfigEntries(compozyconfig.AgentConfigMap(&cfg))
 	path := strings.TrimSpace(input.Path)
 	if _, err := compozyconfig.ParseDottedConfigPath(path); err != nil {
 		return toolspkg.ToolResult{}, toolspkg.NewToolError(
@@ -169,8 +169,8 @@ func (n *daemonNativeTools) configDiff(
 	if err != nil {
 		return toolspkg.ToolResult{}, nativeConfigValidationError(req.ToolID, err)
 	}
-	before := compozyconfig.FlattenConfigEntries(compozyconfig.RedactedConfigMap(&beforeCfg))
-	after := compozyconfig.FlattenConfigEntries(compozyconfig.RedactedConfigMap(&afterCfg))
+	before := compozyconfig.FlattenConfigEntries(compozyconfig.AgentConfigMap(&beforeCfg))
+	after := compozyconfig.FlattenConfigEntries(compozyconfig.AgentConfigMap(&afterCfg))
 	diff := compozyconfig.DiffConfigEntries(before, after)
 	return structuredResult(map[string]any{
 		nativeConfigHookToolsScopeKey:         nativeScopeForWorkspace(workspaceRoot),

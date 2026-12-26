@@ -67,6 +67,9 @@ func settingsGeneralConfigPayload(value settingspkg.GeneralSettings) contract.Se
 	if value.Voice != nil {
 		payload.Voice = settingsVoicePayload(*value.Voice)
 	}
+	if value.Speech != nil {
+		payload.Speech = settingsSpeechPayload(*value.Speech)
+	}
 	if value.FollowUpMode != nil {
 		payload.BusyInput = &contract.SettingsBusyInputPayload{DefaultMode: *value.FollowUpMode}
 	}

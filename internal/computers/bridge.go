@@ -111,10 +111,11 @@ func bridgeFailure(link *connection, err error) error {
 
 // voiceTranscriptionPath mirrors contract.VoiceTranscriptionPath, which this package may not import.
 const voiceTranscriptionPath = "/api/voice/transcriptions"
+const speechSynthesisPath = "/api/voice/speech/synthesis"
 
 // WaitsForWork reports whether a bridged route answers only after slow work on the remote computer.
 func WaitsForWork(method, path string) bool {
-	if path == voiceTranscriptionPath || path == "/api/sessions/archive-stopped" {
+	if path == voiceTranscriptionPath || path == speechSynthesisPath || path == "/api/sessions/archive-stopped" {
 		return method == http.MethodPost
 	}
 	route, ok := strings.CutPrefix(path, "/api/")

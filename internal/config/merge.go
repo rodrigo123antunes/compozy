@@ -97,6 +97,7 @@ type sessionOverlay struct {
 	Derive           sessionDeriveOverlay       `toml:"derive"`
 	Spawn            sessionSpawnOverlay        `toml:"spawn"`
 	Voice            sessionVoiceOverlay        `toml:"voice"`
+	Speech           sessionSpeechOverlay       `toml:"speech"`
 }
 
 type sessionStopOverlay struct {

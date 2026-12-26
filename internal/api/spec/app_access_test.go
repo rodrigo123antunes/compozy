@@ -302,6 +302,8 @@ func TestAppAccessPolicy(t *testing.T) {
 			"browserLoginResolve",
 			"browserLoginAck",
 			"getVoiceLocalModel",
+			"getSpeechStatus",
+			"synthesizeSpeech",
 			"downloadVoiceLocalModel",
 			"removeVoiceLocalModel",
 			"readVoiceLocalModelFile",

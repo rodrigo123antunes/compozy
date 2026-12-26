@@ -321,6 +321,8 @@ func assertRegisteredRouteContract(t *testing.T) {
 		"GET /api/automation/jobs/:id/runs",
 		"GET /api/voice",
 		"POST /api/voice/transcriptions",
+		"GET /api/voice/speech",
+		"POST /api/voice/speech/synthesis",
 		"GET /api/voice/local-model",
 		"POST /api/voice/local-model",
 		"DELETE /api/voice/local-model",

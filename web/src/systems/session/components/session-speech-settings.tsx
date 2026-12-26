@@ -1,6 +1,9 @@
 import * as m from "@compozy/i18n/messages/web_chat";
 import { useLocale } from "@compozy/i18n/react";
 import { NativeSelect, NativeSelectOption } from "@compozy/ui";
+import { useQuery } from "@tanstack/react-query";
+import { useCurrentComputerId } from "@/hooks/use-current-computer-id";
+import { speechStatusOptions } from "../hooks/use-speech-endpoint";
 import { useMemo } from "react";
 
 import { SettingRow, SettingsGroup } from "@/systems/settings";
@@ -12,6 +15,10 @@ export function SessionSpeechSettings() {
   const locale = useLocale();
   const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const { voices, preferences } = useSessionSpeechDevice();
+  const endpointMode = preferences.mode === "endpoint";
+  const computerId = useCurrentComputerId();
+  const status = useQuery({ ...speechStatusOptions(computerId), enabled: endpointMode });
+  const modeLabel = m.web_chat_speech_mode({}, { locale });
   const language = preferences.language || locale;
   const languages = [...new Set(voices.map(voice => voice.lang))].sort();
   if (preferences.language && !languages.includes(preferences.language))
@@ -30,13 +37,28 @@ export function SessionSpeechSettings() {
   return (
     <SettingsGroup
       title={m.web_chat_speech_read_aloud({}, { locale })}
-      description={m.web_chat_speech_device_only({}, { locale })}
+      description={m.web_chat_speech_mode_description({}, { locale })}
     >
-      {!available ? (
+      <SettingRow label={modeLabel} control={
+        <NativeSelect aria-label={modeLabel} value={preferences.mode} onChange={event =>
+          saveSpeechPreferences({ mode: event.target.value === "endpoint" ? "endpoint" : "local" })
+        }>
+          <NativeSelectOption value="local">{m.web_chat_speech_mode_local({}, { locale })}</NativeSelectOption>
+          <NativeSelectOption value="endpoint">{m.web_chat_speech_mode_endpoint({}, { locale })}</NativeSelectOption>
+        </NativeSelect>
+      } />
+      {endpointMode ? (
+        <p role="status" className="text-small-body text-muted-foreground">
+          {status.data?.enabled ? m.web_chat_speech_endpoint_destination({ destination: status.data.destination }, { locale }) :
+            status.isPending ? m.web_chat_speech_loading({}, { locale }) : m.web_chat_speech_endpoint_unavailable({}, { locale })}
+        </p>
+      ) : null}
+      {!endpointMode && !available ? (
         <p role="status" className="text-small-body text-muted-foreground">
           {m.web_chat_speech_unavailable({}, { locale })}
         </p>
       ) : null}
+      {!endpointMode ? <>
       <SettingRow
         label={languageLabel}
         control={
@@ -73,6 +95,7 @@ export function SessionSpeechSettings() {
           </NativeSelect>
         }
       />
+      </> : null}
       <SettingRow
         label={rateLabel}
         control={

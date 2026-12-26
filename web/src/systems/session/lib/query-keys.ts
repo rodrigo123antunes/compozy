@@ -74,6 +74,7 @@ export function sessionKeysFor(computerId: ComputerId = LOCAL_COMPUTER_ID) {
     processesLeftRunning: () => [...all, "processes-left-running"] as const,
     /** Whether composer dictation is configured on this computer's daemon. */
     voiceStatus: () => [...all, "voice-status"] as const,
+    speechStatus: () => [...all, "speech-status"] as const,
     /** The on-device dictation model, always on the daemon serving this page. */
     voiceLocalModel: () => [...all, "voice-local-model"] as const,
     /** Whether this browser can run the on-device dictation model. */

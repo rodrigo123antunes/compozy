@@ -88,3 +88,60 @@ test("read aloud uses a local voice without submitting another prompt", async ({
   ]);
   expect(promptRequests).toEqual([]);
 });
+
+test("configured endpoint reads only after confirming the destination", async ({
+  appPage,
+  runtime,
+}) => {
+  await appPage.addInitScript(() => {
+    localStorage.setItem("compozy.speech.playback", JSON.stringify({ version: 1, mode: "endpoint", rate: 1.25 }));
+    class TestAudio {
+      src = "";
+      playbackRate = 1;
+      onended = null;
+      onerror = null;
+      async play() {}
+      pause() {}
+      removeAttribute() {}
+      load() {}
+    }
+    Object.defineProperty(window, "Audio", { value: TestAudio });
+  });
+  const requests: unknown[] = [];
+  await appPage.route("**/api/voice/speech", route =>
+    route.fulfill({ json: { enabled: true, destination: "https://speech.example.test", configuration_id: "test-revision" } })
+  );
+  await appPage.route("**/api/voice/speech/synthesis", async route => {
+    requests.push(route.request().postDataJSON());
+    await route.fulfill({ contentType: "audio/mpeg", body: "ID3fixture" });
+  });
+  const workspace = runtime.seeded.workspace ?? (runtime.paths?.workspaceDir ? await runtime.resolveWorkspace(runtime.paths.workspaceDir) : null);
+  if (!workspace) throw new Error("Read aloud requires a seeded workspace");
+  await appPage.goto(runtime.url("/"), { waitUntil: "domcontentloaded" });
+  await ensureProjectWorkspace(appPage, runtime);
+  const { session } = await runtime.requestJSON<{ session: { id: string } }>("/api/sessions", {
+    method: "POST",
+    body: JSON.stringify({ agent_name: agentName, workspace: workspace.id }),
+  });
+  await appPage.goto(runtime.url(`/agents/${agentName}/sessions/${session.id}`));
+  const win = sessionWindow(appPage, session.id);
+  await expect(win).toBeVisible();
+  await win.getByTestId("composer-input").click();
+  await appPage.keyboard.type("e2e first message");
+  await appPage.keyboard.press("Enter");
+  await expect(win.getByText("Session ready.", { exact: true })).toBeVisible();
+  const read = win.getByTestId("assistant-message-read-aloud");
+  await expect(read).toBeEnabled();
+  await read.click();
+  const consent = appPage.getByRole("dialog", { name: "Send this response to the speech endpoint?" });
+  await expect(consent).toContainText("https://speech.example.test");
+  expect(requests).toEqual([]);
+  await consent.getByRole("button", { name: "Cancel" }).click();
+  expect(requests).toEqual([]);
+  await read.click();
+  await consent.getByRole("button", { name: "Read aloud" }).click();
+  await expect(win.getByTestId("session-speech-controls").getByRole("status")).toHaveText("Reading aloud");
+  expect(requests).toEqual([{ text: "Session ready.", configuration_id: "test-revision" }]);
+  await win.getByRole("button", { name: "Stop reading" }).click();
+  await expect(win.getByTestId("session-speech-controls")).toHaveCount(0);
+});

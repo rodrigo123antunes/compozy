@@ -27,6 +27,13 @@ describe("device speech preferences", () => {
       voiceURI: "voice",
     });
   });
+  it("persists explicitly selected endpoint mode without persisting a destination or consent", () => {
+    expect(normalizeSpeechPreferences({ version: 1, mode: "endpoint", configurationId: "private" })).toEqual({
+      ...DEFAULT_SPEECH_PREFERENCES,
+      mode: "endpoint",
+    });
+  });
+
   it("rejects invalid locale tags that look valid but cannot be segmented", () => {
     expect(normalizeSpeechPreferences({ version: 1, language: "en-a" }).language).toBeNull();
   });
